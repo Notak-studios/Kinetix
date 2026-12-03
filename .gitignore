@@ -1,0 +1,5 @@
+node_modules/
+android/android/
+android/kinetix.apk
+source/dist/
+.DS_Store

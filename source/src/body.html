@@ -1,0 +1,70 @@
+<div id="auth" hidden><div class="ac"><div class="logo">K</div><h1>Kinetix</h1><p id="asub">Welcome back.</p>
+<div class="tabs"><button id="tl" class="on">Log in</button><button id="ts">Sign up</button></div>
+<div id="fe" hidden><label for="ae">Email</label><input id="ae" type="email" autocomplete="email"></div>
+<label for="au" id="aul">Username</label><input id="au" autocomplete="username">
+<label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password">
+<div id="aerr" role="alert"></div>
+<button class="btn p" id="asubmit">Log in</button>
+<p class="note">Your account syncs across devices.</p>
+<p class="note"><button id="aap" type="button" style="text-decoration:underline;color:var(--mute)">Appearance settings</button></p></div></div>
+<div id="app" hidden>
+  <nav class="rail" id="rail" aria-label="Servers"></nav>
+  <aside class="side" id="side"></aside>
+  <section class="main">
+    <header class="top"><button class="ico menu" id="menu" aria-label="Open channels">☰</button><span id="chn"></span><span class="t" id="cht"></span><button class="ico" id="callBtn" hidden aria-label="Start a voice call" title="Start a voice call">&#x1F4DE;</button></header>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="typing" id="typing"></div>
+    <div class="comp"><div class="cbox"><textarea id="inp" rows="1" autocomplete="off" aria-label="Message"></textarea><span id="ccount" class="ccount" hidden></span><button id="sendBtn" class="sendb" type="button" aria-label="Send message">&#x27A4;</button></div></div>
+  </section>
+  <aside class="mem" id="mem"></aside>
+</div>
+<dialog id="dlg"><h3 id="dt"></h3><input id="di" maxlength="24" autocomplete="off"><div class="row"><button class="btn g" id="dc">Cancel</button><button class="btn p" id="dok">Create</button></div></dialog>
+<dialog id="pdlg"><h3>Your profile</h3>
+<div class="pv" id="pv"></div>
+<label>Badges</label><div class="bgrid" id="bgrid"></div><p class="phint" id="bgh"></p>
+<p class="phint">Click your picture or banner above, or use the buttons. Photos are cropped and resized automatically.</p>
+<input type="file" id="pav" accept="image/*" hidden><input type="file" id="pbf" accept="image/*" hidden>
+<div class="pbtns"><button class="btn g" id="bav" type="button">Change picture</button><button class="btn g" id="bbf" type="button">Change banner</button><button class="btn g" id="rav" type="button">Remove picture</button><button class="btn g" id="rbf" type="button">Remove banner</button></div>
+<div id="perr" role="alert"></div>
+<label for="pn">Display name</label><input id="pn" maxlength="48" autocomplete="off">
+<div class="two"><div><label for="pp">Pronouns</label><input id="pp" maxlength="24" autocomplete="off"></div><div><label for="psh">Avatar shape</label><select id="psh"><option value="circle">Circle</option><option value="squircle">Squircle</option><option value="square">Square</option></select></div></div>
+<label for="pb">About me</label><textarea id="pb" maxlength="190"></textarea>
+<div class="two"><div><label for="pa">Accent color</label><input type="color" id="pa"></div><div><label for="pbn">Banner color</label><input type="color" id="pbn"></div></div>
+<label for="pstat">Status</label><select id="pstat"><option value="online">Online</option><option value="idle">Away</option><option value="dnd">Do not disturb</option><option value="invisible">Invisible</option></select>
+<div class="two"><div><label for="pe">Status emoji</label><input id="pe" maxlength="4" autocomplete="off"></div><div><label for="pt">Custom status</label><input id="pt" maxlength="100" autocomplete="off"></div></div>
+<div class="row"><button class="btn g" id="plo" style="margin-right:auto">Log out</button><button class="btn g" id="pc">Cancel</button><button class="btn p" id="psv">Save profile</button></div></dialog>
+
+<dialog id="csd"><div class="sh"><h3>Create your server</h3><p>Give it a name and an icon, or start from a Discord template.</p></div>
+<button type="button" class="ip" id="csi" aria-label="Upload server icon">Upload icon</button>
+<input type="file" id="csf" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+<span class="ipb">PNG, JPEG, WebP or GIF, up to 5 MB</span>
+<label for="csn">Server name</label><input id="csn" maxlength="48" autocomplete="off" placeholder="My awesome server">
+<div class="tpl"><label for="cst">Import a Discord template <span style="font-weight:400">(optional)</span></label>
+<div class="rw"><input id="cst" autocomplete="off" placeholder="discord.new/… or template code"><button type="button" class="btn g" id="csl">Load</button></div>
+<div class="tsum" id="css" aria-live="polite"></div>
+<small>Imports text and voice channels, categories and roles.</small></div>
+<div class="row"><button class="btn g" id="csx" type="button">Cancel</button><button class="btn p" id="cso" type="button">Create server</button></div></dialog>
+<dialog id="adlg"><h3>Appearance</h3>
+<label>Theme</label><div class="seg" id="sth"><button type="button" data-v="system">System</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div>
+<label>Accent color</label><div class="sw"><span id="ssw" style="display:contents"></span><input type="color" id="sac" aria-label="Custom accent color" title="Custom color"></div>
+<label for="sfs">Text size <span id="sfv"></span></label><input type="range" id="sfs" min="85" max="130" step="5">
+<label>Message density</label><div class="seg" id="sde"><button type="button" data-v="cozy">Cozy</button><button type="button" data-v="compact">Compact</button></div>
+<label class="chk"><input type="checkbox" id="sts"> Show message timestamps</label>
+<label class="chk"><input type="checkbox" id="smb"> Show member list</label>
+<label class="chk"><input type="checkbox" id="srm"> Reduce motion</label>
+<p style="color:var(--mute);font-size:12px;margin:0 0 14px">These settings are saved on this device only.</p>
+<div class="row"><button class="btn g" id="sre" type="button">Reset to defaults</button><button class="btn p" id="sdn" type="button">Done</button></div></dialog>
+<dialog id="ucard"><div class="pv" id="ucv"></div><div class="row" style="padding:0 14px 14px"><button class="btn p" id="ucm" type="button">Message</button><button class="btn g" id="ucfr" type="button">Add friend</button><button class="btn g" id="ucr" type="button">Report user</button><button class="btn g" id="ucx">Close</button></div></dialog>
+<div id="adm" hidden><div class="admw"><nav id="admnav" aria-label="Staff sections"></nav><main id="admc"></main></div></div>
+
+<div id="rev" hidden><div class="revc" role="alertdialog" aria-labelledby="revh"><div class="revi" aria-hidden="true">&#x1F6E1;&#xFE0F;</div><h1 id="revh">Your account is under review</h1><p class="revm">Someone on Kinetix has reported your account. We are looking through logs to make sure you are safe.</p><div id="revr"></div><p class="mute small">You cannot use Kinetix until the review is finished. This page updates on its own.</p><div class="row" style="margin-top:14px"><button class="btn g" id="revc" type="button">Check again</button><button class="btn p" id="revo" type="button">Log out</button></div></div></div>
+<dialog id="rdlg"><h3 id="rht">Report</h3><div id="rpq"></div><label for="rpr">Why are you reporting this?</label><select id="rpr"></select><label for="rpt">Anything else we should know? (optional)</label><textarea id="rpt" maxlength="500" placeholder="Add details"></textarea><div id="rpm" role="alert"></div><div class="row"><button class="btn g" id="rpc" type="button">Cancel</button><button class="btn p" id="rps" type="button">Send report</button></div></dialog>
+<dialog id="aud"><div id="audc"></div><div class="row" style="padding:10px 22px 22px"><button class="btn p" id="audx" type="button">Close</button></div></dialog>
+<div id="ban" hidden><div class="revc" role="alertdialog" aria-labelledby="banh"><div class="revi" aria-hidden="true">&#x1F6AB;</div><h1 id="banh">Your account has been banned</h1><p class="revm">You have been banned from Kinetix and can no longer chat, send messages or join servers.</p><div id="banr" class="rrep"></div><p class="mute small">If you think this is a mistake, please contact the Kinetix team.</p><div class="row" style="margin-top:14px"><button class="btn g" id="banc" type="button">Check again</button><button class="btn p" id="bano" type="button">Log out</button></div></div></div>
+<div id="kick" hidden><div class="revc" role="alertdialog" aria-labelledby="kickh"><div class="revi" aria-hidden="true">&#x1F44B;</div><h1 id="kickh">You have been kicked out of Kinetix</h1><p class="revm"><b>Reason:</b> a new update is available, please refresh.</p><div id="kickn" style="text-align:left"></div><div class="row" style="margin-top:14px"><button class="btn p" id="kickr" type="button">Refresh</button></div></div></div>
+<button id="pvx" class="btn p" hidden type="button">Close preview</button>
+<div id="ubar" hidden><span id="ubt"></span><button class="btn" id="ubr" type="button">Refresh</button><button id="ubx" type="button" aria-label="Dismiss">&#x2715;</button></div>
+<div id="rxm" hidden role="menu" aria-label="Add a reaction"></div>
+<div id="incall" hidden role="alertdialog" aria-live="assertive"><div id="inav"></div><div><b id="inn"></b><div class="mute small">Incoming voice call</div></div><button class="btn p" id="inacc" type="button">Accept</button><button class="btn g" id="indec" type="button">Decline</button></div>
+<div id="stm" hidden role="menu" aria-label="Set your status"></div>
+<div id="toast" role="status" aria-live="polite"></div>
