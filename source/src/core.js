@@ -122,7 +122,8 @@ async function loadMsgs(keep){
 }
 async function loadMembers(){
  const sid=S.sel.s;if(!sid)return;
- const {data}=await sb.from('server_members').select('user_id,nickname').eq('server_id',sid);
+ const [{data},pr]=await Promise.all([sb.from('server_members').select('user_id,nickname').eq('server_id',sid),sb.rpc('has_permission',{sid,perm:'manage_channels'})]);
+ S.perm=S.perm||{};const was=S.perm[sid];S.perm[sid]=!pr.error&&pr.data===true;if(was!==S.perm[sid]&&S.sel.s===sid&&!S.home)renderSide();
  S.members=data||[];await Promise.all([ensureP(S.members.map(m=>m.user_id)),loadRoles(sid)]);if(S.sel.s!==sid)return;renderMem();renderMsgs(true);
 }
 async function openChan(sid,cid){
@@ -130,7 +131,7 @@ async function openChan(sid,cid){
  S.sel={s:sid,c:cid||null};if(cid)S.unread[cid]=0;S.msgs=[];S.members=[];S.loading=!!cid;S.jump=true;
  ensureVcCh(sid);pruneVcChs(sid);
  const chg=S.lastSid!==sid;S.lastSid=sid;
- document.body.classList.remove('nav');renderAll();swapAnim();if(chg)sideAnim();
+ document.body.classList.remove('nav');renderAll();if(chg)swapAnim();
  const on=$('side').querySelector('.ch.on');if(on)on.scrollIntoView({block:'nearest'});
  await Promise.all([loadMsgs(),loadMembers()]);
 }
@@ -178,14 +179,14 @@ function renderSide(){
  const chBtn=c=>{if(c.kind==='voice')return vcBtn(c);const u=S.unread[c.id]||0;return `<button class="ch ${c.id===S.sel.c?'on':''} ${u?'unread':''}" data-c="${c.id}"><span aria-hidden="true">${c.kind==='announcement'?'\ud83d\udce2':'#'}</span>${esc(c.name)}${u?`<span class="n">${u}</span>`:''}</button>`};
  const loose=chs.filter(c=>!cats.some(k=>k.id===c.category_id));
  let list='';
- if(loose.length||!cats.length)list+=`<div class="lbl">Channels<span><button class="ico sm" id="addC" aria-label="Create channel" title="Create channel">+</button><button class="ico sm" id="addV" aria-label="Create voice channel" title="Create voice channel">\ud83d\udd0a</button></span></div>`+loose.map(chBtn).join('');
+ const canMng=s.owner_id===S.me.id||!!(S.perm&&S.perm[s.id]);
+ if(loose.length||!cats.length)list+=`<div class="lbl">Channels${canMng?`<button class="ico sm hov" id="addC" aria-label="Create channel" title="Create channel">+</button>`:''}</div>`+loose.map(chBtn).join('');
  cats.forEach(k=>{
   const items=chs.filter(c=>c.category_id===k.id),closed=!!col[k.id],un=items.reduce((a,c)=>a+(S.unread[c.id]||0),0);
-  list+=`<div class="catrow"><button class="cat" data-k="${k.id}" aria-expanded="${!closed}"><span aria-hidden="true">${closed?'\u25b8':'\u25be'}</span> ${esc(k.name)}${closed&&un?`<span class="n">${un}</span>`:''}</button><button class="ico sm" data-addc="${k.id}" aria-label="Create channel in ${esc(k.name)}" title="Create channel">+</button><button class="ico sm" data-addv="${k.id}" aria-label="Create voice channel in ${esc(k.name)}" title="Create voice channel">\ud83d\udd0a</button></div>`+items.filter(c=>!closed||c.id===S.sel.c).map(chBtn).join('');
+  list+=`<div class="catrow"><button class="cat" data-k="${k.id}" aria-expanded="${!closed}"><span aria-hidden="true">${closed?'\u25b8':'\u25be'}</span> ${esc(k.name)}${closed&&un?`<span class="n">${un}</span>`:''}</button>${canMng?`<button class="ico sm hov" data-addc="${k.id}" aria-label="Create channel in ${esc(k.name)}" title="Create channel">+</button>`:''}</div>`+items.filter(c=>!closed||c.id===S.sel.c).map(chBtn).join('');
  });
- const own=s.owner_id===S.me.id;
- $('side').innerHTML=srvHeader(s)+`<div class="chs">${list}${own?'<button class="ch addcat" id="addCat">+ Add category</button>':''}</div>${meBar()}`;
- const nsc=$('side').querySelector('.chs');if(nsc)nsc.scrollTop=keepTop;
+ $('side').innerHTML=srvHeader(s)+`<div class="chs">${list}${canMng?'<button class="ch addcat" id="addCat">+ Add category</button>':''}</div>${meBar()}`;
+ const nsc=$('side').querySelector('.chs');if(nsc)nsc.scrollTop=keepTop;kxAfterSide();
 }
 function renderMem(){
  if(S.home||!curSrv()){$('mem').innerHTML='';return}
@@ -203,7 +204,7 @@ function renderMem(){
  roles.forEach(r=>{const g=groups.get(r.id);if(g)h+=`<h3>${esc(r.name)} — ${g.length}</h3>`+g.map(m=>row(m,i++)).join('')});
  const on=groups.get('_on');if(on)h+=`<h3>Online — ${on.length}</h3>`+on.map(m=>row(m,i++)).join('');
  if(off.length)h+=`<h3>Offline — ${off.length}</h3>`+off.map(m=>row(m,i++)).join('');
- $('mem').innerHTML=h;
+ $('mem').innerHTML=h;kxAfterMem();
 }
 function renderMsgs(keep){
  $('callBtn').hidden=!(S.home&&S.dmSel);
@@ -219,7 +220,7 @@ function renderMsgs(keep){
  if(S.loading&&!S.msgs.length){el.innerHTML=skel();return}
  const near=el.scrollHeight-el.scrollTop-el.clientHeight<160;
  const re=new RegExp('@'+S.me.username.replace(/\W/g,'\\$&')+'\\b','i');
- const sv=curSrv()||{};let h=`<div class="welcome"><div class="wico">#</div><h1>Welcome to #${esc(c.name)}!</h1><p>This is the start of #${esc(c.name)}. ${esc(c.topic)}</p>${sv.welcome_text?`<div class="wmsg">${fmt(sv.welcome_text)}</div>`:''}</div>`,prev=null;S.rxNext={};
+ const sv=curSrv()||{};S.wSeen=S.wSeen||new Set();const wNew=!S.wSeen.has(c.id);let h=`<div class="welcome ${wNew?'anim':''}"><div class="wico">#</div><h1>Welcome to #${esc(c.name)}!</h1><p>This is the start of #${esc(c.name)}. ${esc(c.topic)}</p>${sv.welcome_text?`<div class="wmsg">${fmt(sv.welcome_text)}</div>`:''}</div>`,prev=null;S.rxNext={};
  S.msgs.forEach(m=>{
   const p=P[m.user_id]||{},first=!prev||prev.user_id!==m.user_id||new Date(m.created_at)-new Date(prev.created_at)>300000;prev=m;
   const g={};(m.reactions||[]).forEach(r=>(g[r.emoji]=g[r.emoji]||[]).push(r.user_id));
@@ -227,7 +228,7 @@ function renderMsgs(keep){
   const ment=m.user_id!==S.me.id&&re.test(m.content),fresh=!S.rendered.has(m.id),ncol=nameColor(m.user_id)||p.accent_color||'inherit';
   h+=`<div class="m ${first?'first':''} ${ment?'ment':''} ${fresh?'fresh':''} ${m.tmp?'tmp':''}" data-mid="${m.id}">${first?av(p):`<div class="gut">${time(m.created_at)}</div>`}<div><div>${first?`<span class="h" data-u="${esc(m.user_id)}" style="color:${esc(ncol)}">${esc(memberName(m.user_id))}${SR[m.user_id]?`<span class="stag mini s-${SR[m.user_id]}">${ROLEL[SR[m.user_id]]}</span>`:''}<time>${time(m.created_at)}</time></span>`:''}</div><div class="tx">${fmt(m.content)}</div>${rxe?`<div class="rx">${rxe}</div>`:''}${m.tmp?'':qrRow(m.id)}</div>${m.tmp?'':`<div class="mt"><button data-rxm="${m.id}" aria-label="Add reaction" title="Add reaction">\ud83d\ude00</button>${m.user_id!==S.me.id?`<button data-rep="${m.id}" aria-label="Report message" title="Report message">\u2691</button>`:''}</div>`}</div>`;
  });
- el.innerHTML=h;S.msgs.forEach(m=>S.rendered.add(m.id));S.rxPrev=S.rxNext;if(hvId){const he=el.querySelector(`.m[data-mid="${hvId}"]`);if(he&&holdId===hvId)he.classList.add('hold','instant')}
+ el.innerHTML=h;S.wSeen.add(c.id);S.msgs.forEach(m=>S.rendered.add(m.id));S.rxPrev=S.rxNext;if(hvId){const he=el.querySelector(`.m[data-mid="${hvId}"]`);if(he&&holdId===hvId)he.classList.add('hold','instant')}
  if(S.jump||(!keep&&near))el.scrollTo({top:el.scrollHeight,behavior:S.jump?'auto':'smooth'});
  if(!S.loading)S.jump=false;
 }
@@ -235,7 +236,9 @@ const renderAll=()=>{renderRail();renderSide();renderMem();renderMsgs()};
 
 /* ---------- actions ---------- */
 let cb;
-function ask(title,ph,fn,ok='Create'){cb=fn;$('dt').textContent=title;$('di').placeholder=ph;$('di').value='';$('dok').textContent=ok;$('dlg').showModal();$('di').focus()}
+function ask(title,ph,fn,ok='Create',kind=false){cb=fn;$('dt').textContent=title;$('di').placeholder=ph;$('di').value='';$('dok').textContent=ok;$('dkind').hidden=!kind;if(kind)setKind('text');$('dlg').showModal();$('di').focus()}
+function setKind(k){pendKind=k;[...$('dkind').children].forEach(b=>b.classList.toggle('on',b.dataset.v===k))}
+$('dkind').onclick=e=>{const b=e.target.closest('[data-v]');if(b){setKind(b.dataset.v);$('di').focus()}};
 const done=()=>{const v=$('di').value.trim();if(v){$('dlg').close();cb(v)}};
 $('dok').onclick=done;$('di').onkeydown=e=>{if(e.key==='Enter')done()};$('dc').onclick=()=>$('dlg').close();
 const first=sid=>{const cs=S.chans[sid]||[];const c=cs.find(x=>x.kind!=='voice');return c&&c.id};
@@ -364,10 +367,8 @@ $('side').onclick=e=>{
  if(S.home){if(b.dataset.dm)openDM(b.dataset.dm);else if(b.id==='frTab'){S.dmSel=null;renderAll();swapAnim()}else if(b.id==='gear')openProfile();return}
  if(b.dataset.c)openChan(S.sel.s,b.dataset.c);
  else if(b.id==='gear')openProfile();
- else if(b.id==='addC'){pendCat=null;pendKind='text';ask('Create a channel','Channel name',createChannel)}
- else if(b.id==='addV'){pendCat=null;pendKind='voice';ask('Create a voice channel','Channel name',createChannel)}
- else if(b.dataset.addv){pendCat=b.dataset.addv;pendKind='voice';ask('Create a voice channel','Channel name',createChannel)}
- else if(b.dataset.addc){pendCat=b.dataset.addc;pendKind='text';ask('Create a channel','Channel name',createChannel)}
+ else if(b.id==='addC'){pendCat=null;ask('Create a channel','Channel name',createChannel,'Create',true)}
+ else if(b.dataset.addc){pendCat=b.dataset.addc;ask('Create a channel','Channel name',createChannel,'Create',true)}
  else if(b.id==='addCat')ask('Create a category','Category name',createCategory);
  else if(b.dataset.k){S.col=S.col||{};S.col[b.dataset.k]=!S.col[b.dataset.k];try{localStorage.setItem('kx_col',JSON.stringify(S.col))}catch(e){}renderSide()}
  else if(b.id==='invite')makeInvite();
@@ -455,7 +456,7 @@ function cardHTML(p){
  const bn=p.banner_url?esc(cssUrl(p.banner_url)):esc(p.banner_color);
  return `<div class="bn" style="background:${bn}"></div><div class="pvb"><div class="avw"><div class="av ${esc(p.avatar_shape)}" style="background:${avBg(p)}">${p.avatar_url?'':esc(n[0].toUpperCase())}</div><span class="pst" style="background:${st[1]}"></span></div><div class="pn">${esc(n)}</div><div class="pu">${esc(p.username)}${p.pronouns?' \u00b7 '+esc(p.pronouns):''}</div>${SR[p.id]?`<div><span class="stag s-${SR[p.id]}">Kinetix ${ROLEL[SR[p.id]]}</span></div>`:''}${shownBadges(p.id).length?`<div class="bdg">${shownBadges(p.id).map(b=>`<img src="${b.s}" alt="${esc(b.n)}" title="${esc(b.n)}: ${esc(b.d)}">`).join('')}</div>`:''}${p.bio?`<p>${esc(p.bio)}</p>`:''}${(p.custom_status_emoji||p.custom_status_text)?`<div class="pcs">${esc(p.custom_status_emoji)} ${esc(p.custom_status_text)}</div>`:''}</div>`;
 }
-function showCard(id){const p=P[id];if(!p)return;$('ucv').innerHTML=cardHTML(p);$('ucr').hidden=$('ucm').hidden=$('ucfr').hidden=id===S.me.id;$('ucr').dataset.uid=$('ucm').dataset.uid=$('ucfr').dataset.uid=id;setFriendBtn(id);$('ucard').showModal();loadBadges([id]).then(()=>{if($('ucard').open)$('ucv').innerHTML=cardHTML(P[id])})}
+function showCard(id){const p=P[id];if(!p)return;$('ucv').classList.remove('noanim');$('ucv').innerHTML=cardHTML(p);$('ucr').hidden=$('ucm').hidden=$('ucfr').hidden=id===S.me.id;$('ucr').dataset.uid=$('ucm').dataset.uid=$('ucfr').dataset.uid=id;setFriendBtn(id);$('ucard').showModal();loadBadges([id]).then(()=>{if($('ucard').open){$('ucv').classList.add('noanim');$('ucv').innerHTML=cardHTML(P[id])}})}
 $('ucx').onclick=()=>$('ucard').close();
 $('mem').onclick=e=>{const r=e.target.closest('[data-u]');if(r)showCard(r.dataset.u)};
 const pend={};
@@ -745,7 +746,7 @@ function renderHomeSide(){
  const oc=$('side').querySelector('.chs'),keepTop=oc?oc.scrollTop:0;
  const n=S.fr.inc.length;
  $('side').innerHTML=`<h2>Direct messages</h2><div class="chs"><button class="ch ${!S.dmSel?'on':''}" id="frTab"><span aria-hidden="true">\ud83d\udc65</span>Friends${n?`<span class="n">${n}</span>`:''}</button><div class="lbl">Messages</div>`+(S.dms.map(d=>{const q=P[d.other]||{};return `<button class="ch dmrow ${d.id===S.dmSel?'on':''} ${d.unread?'unread':''}" data-dm="${d.id}"><span class="avw">${av(q,'s')}<span class="pst" style="background:${STAT[liveStatus(d.other)][1]}"></span></span><span class="dmn">${esc(nm(q))}</span>${d.unread?`<span class="n">${d.unread}</span>`:''}</button>`}).join('')||'<p class="mute" style="padding:6px 10px;font-size:13px">No conversations yet. Add a friend, or open someone\u2019s profile and press Message.</p>')+`</div>${meBar()}`;
- const nc=$('side').querySelector('.chs');if(nc)nc.scrollTop=keepTop;
+ const nc=$('side').querySelector('.chs');if(nc)nc.scrollTop=keepTop;kxAfterSide();
 }
 function renderHomeMain(){
  const el=$('msgs');$('inp').disabled=true;$('inp').placeholder='';$('chn').textContent='Friends';$('cht').textContent='';
@@ -754,6 +755,7 @@ function renderHomeMain(){
   (S.fr.inc.length?`<h3>Requests (${S.fr.inc.length})</h3>`+S.fr.inc.map(id=>row(id,`<button class="btn p" data-fa="${id}">Accept</button><button class="btn g" data-fx="${id}">Decline</button>`)).join(''):'')+
   (S.fr.out.length?`<h3>Sent (${S.fr.out.length})</h3>`+S.fr.out.map(id=>row(id,`<button class="btn g" data-fx="${id}">Cancel</button>`)).join(''):'')+
   `<h3>All friends (${S.fr.acc.length})</h3>`+([...S.fr.acc].sort((a,b)=>(liveStatus(a)==='offline')-(liveStatus(b)==='offline')).map(id=>row(id,`<button class="btn p" data-fm="${id}">Message</button><button class="btn g" data-fx="${id}">Remove</button>`)).join('')||'<p class="mute">No friends yet. Add someone by username above, or open a profile and press Add friend.</p>')+`</div>`;
+ kxAfterFr();
 }
 function renderDM(keep){
  const d=S.dms.find(x=>x.id===S.dmSel),el=$('msgs'),q=d?(P[d.other]||{}):{};

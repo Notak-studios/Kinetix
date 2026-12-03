@@ -16,6 +16,7 @@ async function admTab(t){
  el.innerHTML='<div class="sg">'+'<div class="sc skc"><i class="skl" style="width:60%"></i><i class="skl" style="width:40%"></i></div>'.repeat(6)+'</div>';
  try{await ({overview:aOverview,users:aUsers,reports:aReports,servers:aServers,messages:aMessages,badges:aBadges,announce:aAnnounce,staff:aStaff,updates:aUpdates,screens:aScreens,log:aLog})[t](el)}
  catch(e){el.innerHTML=`<p class="aerr2">${esc(e.message||'Something went wrong.')}</p>`}
+ setTimeout(()=>{if(AD.tab===t)el.classList.remove('in')},900);
 }
 $('admnav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='admx'){$('adm').hidden=true;clearInterval(AD.timer)}else if(b.id==='admk')openPal();else if(b.dataset.t)admTab(b.dataset.t)};
 const chip=(t,c='')=>`<span class="chip ${c}">${t}</span>`;

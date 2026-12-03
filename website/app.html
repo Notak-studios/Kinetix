@@ -354,11 +354,13 @@ textarea,select{font:inherit;color:inherit}
 .m.first{margin-top:10px;padding-top:4px}
 .m .h{display:inline-flex;align-items:baseline;gap:0;line-height:1.3}
 .m .tx{line-height:1.42}
-.m .gut{padding-top:2px;line-height:1.42;transition:opacity .15s}
+.m .gut{padding-top:3px;line-height:1.2;font-size:10px;white-space:nowrap;overflow:visible;transition:opacity .15s}
 .m .av{margin-top:2px;transition:transform .2s var(--spring)}
 .m.first:hover .av{transform:scale(1.06)}
-.welcome{padding:24px 20px 8px;animation:rise .35s var(--ease)}
-.welcome .wico{width:64px;height:64px;border-radius:50%;background:var(--hover);display:grid;place-items:center;font:800 34px var(--disp);margin-bottom:10px;animation:pop .45s var(--spring)}
+.welcome{padding:24px 20px 8px}
+.welcome.anim{animation:rise .35s var(--ease)}
+.welcome .wico{width:64px;height:64px;border-radius:50%;background:var(--hover);display:grid;place-items:center;font:800 34px var(--disp);margin-bottom:10px}
+.welcome.anim .wico{animation:pop .45s var(--spring)}
 .wmsg{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line));white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* ---- reactions ---- */
@@ -401,17 +403,17 @@ textarea,select{font:inherit;color:inherit}
 .srv::before{content:"";position:absolute;left:-12px;top:50%;width:5px;height:0;border-radius:0 4px 4px 0;background:var(--text);transform:translateY(-50%);transition:height .25s var(--spring),opacity .2s;opacity:0}
 .srv:hover::before{height:20px;opacity:1}
 .srv.on::before{height:38px;opacity:1;top:50%;left:-12px}
-.srv .dot,.logo .dot,.ch .n,.cat .n,.anb.on{animation:pop .4s var(--spring)}
+.anb.on{animation:pop .4s var(--spring)}
 #addS{transition:transform .3s var(--spring),background .2s,color .2s,border-radius .25s}
 #addS:hover{transform:rotate(90deg)}
 #modsBtn:hover{transform:rotate(-12deg) scale(1.05)}
 #theme:hover{transform:rotate(180deg)}
-.rail>.srv{animation:pop .35s var(--spring) both}
+.rail>.srv.new{animation:pop .35s var(--spring) both;animation-delay:calc(var(--n,0)*30ms)}
 .logo:hover{transform:translateY(-2px) rotate(-4deg)}
 
 /* ---- sidebar ---- */
-.side.sidein .chs>*{animation:slideL .28s var(--ease) both}
-.side.sidein .chs>*:nth-child(2){animation-delay:.02s}.side.sidein .chs>*:nth-child(3){animation-delay:.04s}.side.sidein .chs>*:nth-child(4){animation-delay:.06s}.side.sidein .chs>*:nth-child(5){animation-delay:.08s}.side.sidein .chs>*:nth-child(n+6){animation-delay:.1s}
+.side .chs>.new{animation:slideL .28s var(--ease) both;animation-delay:calc(var(--n,0)*20ms)}
+.vcbar{animation:none}.vcbar.new{animation:rise .25s var(--ease)}
 .ch{transition:background .15s,color .15s,padding .18s var(--ease),transform .12s}
 .ch:hover{padding-left:14px}
 .ch.on{box-shadow:inset 3px 0 0 var(--acc)}
@@ -439,9 +441,10 @@ textarea,select{font:inherit;color:inherit}
 .smsep{height:1px;background:var(--line);margin:4px 6px}
 
 /* ---- member list ---- */
-.mem h3{margin:16px 8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;animation:fadeIn .3s}
+.mem h3{margin:16px 8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .mem h3:first-child{margin-top:6px}
-.mm{animation:slideR .3s var(--ease) both;animation-delay:calc(var(--i,0)*18ms);cursor:pointer;transition:background .15s,transform .15s}
+.mm{cursor:pointer;transition:background .15s,transform .15s}
+.mm.new{animation:slideR .3s var(--ease) both;animation-delay:calc(var(--n,0)*18ms)}
 .mm:hover{transform:translateX(-2px)}
 .mmn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
 .crown{font-size:12px}
@@ -475,13 +478,14 @@ input,textarea,select{transition:border-color .2s,box-shadow .2s,background .2s}
 .revc{animation:cardIn .45s var(--ease)}
 .revi{animation:pop .5s var(--spring) .15s both}
 .vav.speak{animation:glow 1.2s infinite;box-shadow:0 0 0 2px #3ccf7a}
-.fr{animation-delay:calc(var(--i,0)*30ms)}
-.bdg img{animation:pop .4s var(--spring) both;transition:transform .2s var(--spring)}
+.fr{animation:none}.fr.new{animation:rise .25s var(--ease) both;animation-delay:calc(var(--n,0)*30ms)}
+.bdg img{transition:transform .2s var(--spring)}
 .bdg img:hover{transform:scale(1.2) rotate(-6deg)}
 .bgrid button{transition:transform .18s var(--spring),border-color .15s,opacity .2s}
 .bgrid button:hover{transform:scale(1.08)}
 .pv .av,.pv .bn{transition:transform .3s var(--ease)}
 #ucard[open] .pv .avw{animation:pop .45s var(--spring) .05s both}
+.noanim,.noanim *{animation:none!important}
 #incall:not([hidden]) .av{animation:glow 1.4s infinite}
 
 /* ---- mod styles ---- */
@@ -493,7 +497,8 @@ input,textarea,select{transition:border-color .2s,box-shadow .2s,background .2s}
 .cpy{position:absolute;top:6px;right:6px;font:600 11px var(--body);padding:3px 8px;border-radius:6px;background:var(--card);border:1px solid var(--line);opacity:0;transition:opacity .15s}
 pre.cb:hover .cpy{opacity:1}
 .tx .bq{display:block;border-left:4px solid var(--line);padding-left:10px;color:var(--mute)}
-.bigem{font-size:2.4em;line-height:1.2;display:inline-block;animation:pop .4s var(--spring)}
+.bigem{font-size:2.4em;line-height:1.2;display:inline-block}
+.m.fresh .bigem{animation:pop .4s var(--spring)}
 .embw{display:block;margin-top:6px}
 .emb{max-width:min(380px,100%);max-height:300px;border-radius:10px;display:block;border:1px solid var(--line);animation:fadeIn .4s}
 body.mod-rainbow .mention{background:linear-gradient(90deg,#ff5103,#ffb800,#3ccf7a,#22d3ee,#7c4dff,#d6409f,#ff5103);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbow 3s linear infinite;font-weight:700}
@@ -509,7 +514,8 @@ body.mod-nightshift::after{content:"";position:fixed;inset:0;background:rgba(255
 .mdh h3{margin:0 0 2px}
 .mdt{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.mdt .asr{flex:1;min-width:180px;margin:0}.mdt .seg{margin:0}
 .mdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.mdcard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--main);display:flex;flex-direction:column;gap:6px;animation:cardIn .35s var(--ease) both;animation-delay:calc(var(--i)*25ms);transition:border-color .2s,transform .2s var(--ease),box-shadow .2s}
+.mdcard{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--main);display:flex;flex-direction:column;gap:6px;transition:border-color .2s,transform .2s var(--ease),box-shadow .2s}
+#mdlg.in .mdcard{animation:cardIn .35s var(--ease) both;animation-delay:calc(var(--i)*25ms)}
 .mdcard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .mdcard.on{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
 .mdct{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -549,7 +555,8 @@ body.mod-nightshift::after{content:"";position:fixed;inset:0;background:rgba(255
 .ssicon:hover::after{opacity:1}
 .ssclr{height:40px;width:100%;padding:3px;border-radius:8px;border:1px solid var(--line);background:var(--main);margin-bottom:14px}
 .ssclr.sm{width:40px;height:34px;margin:0;flex:none}
-.sspv{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);position:sticky;top:0;animation:cardIn .4s var(--ease)}
+.sspv{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);position:sticky;top:0}
+#ssc.in .sspv{animation:cardIn .4s var(--ease)}
 .sspb{height:96px;background-size:cover!important;background-position:center!important;transition:background .3s}
 .sspi{width:64px;height:64px;border-radius:20px;margin:-32px 0 0 14px;border:4px solid var(--card);background:var(--acc);color:var(--acc-t);display:grid;place-items:center;font:800 22px var(--disp);background-size:cover!important;background-position:center!important;position:relative}
 .sspt{padding:8px 14px 14px}.sspt b{font:800 18px var(--disp);margin-right:6px}.sspt p{margin:6px 0 10px;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
@@ -558,10 +565,12 @@ body.mod-nightshift::after{content:"";position:fixed;inset:0;background:rgba(255
 .ssbar span{flex:1;font-weight:700}
 .ssbar.show{transform:translate(-50%,0)}
 .ssbar.shake{animation:shake .45s;background:#e5484d;color:#fff}
-.ssg{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;background:var(--card);animation:cardIn .3s var(--ease) both}
+.ssg{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px;background:var(--card)}
+#ssc.in .ssg{animation:cardIn .3s var(--ease) both}
 .ssgh{display:flex;gap:6px;align-items:center;margin-bottom:6px}.ssgh b{padding:4px 6px;font-size:12px;text-transform:uppercase;color:var(--mute);letter-spacing:.04em}
 .ssgn{font-weight:700;text-transform:uppercase;font-size:12px!important;letter-spacing:.04em}
-.ssi{display:flex;gap:6px;align-items:center;padding:4px;border-radius:10px;animation:rowIn .28s var(--ease) both;animation-delay:calc(var(--i,0)*25ms);transition:background .15s}
+.ssi{display:flex;gap:6px;align-items:center;padding:4px;border-radius:10px;transition:background .15s}
+#ssc.in .ssi{animation:rowIn .28s var(--ease) both;animation-delay:calc(var(--i,0)*25ms)}
 .ssi:hover{background:var(--hover)}
 .ssi .asr{margin:0;padding:8px 10px;min-width:0}
 .ssi .asr[data-cn]{flex:1}.ssi .asr[data-ct]{flex:1.4}.ssi select.asr{max-width:150px}.ssi .asr[data-rn]{flex:1}
@@ -599,19 +608,22 @@ kbd{font:600 11px ui-monospace,monospace;padding:1px 6px;border-radius:5px;borde
 #admc.in>*{animation:rise .32s var(--ease) both}
 .adh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.adh h2{margin:0!important}
 .live{display:inline-flex;align-items:center;gap:6px}.live i{width:8px;height:8px;border-radius:50%;background:#3ccf7a;animation:pulse 1.6s infinite}
-.sc{animation:cardIn .4s var(--ease) both;animation-delay:calc(var(--i,0)*35ms)}
+#admc.in .sc{animation:cardIn .4s var(--ease) both;animation-delay:calc(var(--i,0)*35ms)}
 .scb{text-align:left;position:relative;cursor:default;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
 .scb.go{cursor:pointer}.scb.go:hover{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 10px 24px rgba(0,0,0,.12)}
 .sci{position:absolute;right:12px;top:12px;font-size:20px;opacity:.85}
-.sc.flash{animation:flash .9s}
+#admc .sc.flash{animation:flash .9s}
 .skc{min-height:86px}
-.bar{transform-origin:bottom;animation:barUp .6s var(--ease) both;animation-delay:calc(var(--i,0)*30ms);position:relative;transition:filter .15s}
+.bar{transform-origin:bottom;position:relative;transition:filter .15s}
+#admc.in .bar{animation:barUp .6s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
 .bar span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mute);opacity:0;transition:opacity .15s}
 .bcol:hover .bar{filter:brightness(1.15)}.bcol:hover .bar span{opacity:1}
 @keyframes barUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-.natt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;border-radius:10px;cursor:pointer;animation:rowIn .3s var(--ease) both;animation-delay:calc(var(--i)*40ms);transition:background .15s}
+.natt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;border-radius:10px;cursor:pointer;transition:background .15s}
+#admc.in .natt{animation:rowIn .3s var(--ease) both;animation-delay:calc(var(--i)*40ms)}
 .natt:hover{background:var(--hover)}.natm{flex-basis:100%;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.at tbody tr{animation:rowIn .3s var(--ease) both;animation-delay:calc(var(--i,0)*15ms);transition:background .15s}
+.at tbody tr{transition:background .15s}
+#admc.in .at tbody tr{animation:rowIn .3s var(--ease) both;animation-delay:calc(var(--i,0)*15ms)}
 .at tbody tr:hover{background:var(--hover)}.at tr.sel{background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .ucell{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none}
 .sortb{font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit}.sortb.on{color:var(--acc)}
@@ -621,11 +633,10 @@ kbd{font:600 11px ui-monospace,monospace;padding:1px 6px;border-radius:5px;borde
 .bulk button:hover{background:color-mix(in srgb,var(--main) 28%,transparent)}.bulk button.dng{background:#e5484d;color:#fff}
 .rsn{display:flex;flex-wrap:wrap;grid-auto-flow:unset;margin-bottom:12px}
 .rsn button{flex:none;padding:6px 12px}
-.rc{animation:cardIn .35s var(--ease) both;animation-delay:calc(var(--i,0)*30ms);transition:border-color .2s}
+.rc{transition:border-color .2s}
+#admc.in .rc{animation:cardIn .35s var(--ease) both;animation-delay:calc(var(--i,0)*30ms)}
 .rc:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
-.rc.out{animation:out .3s var(--ease) forwards;overflow:hidden}
-.am{animation:rowIn .25s var(--ease) both}
-#aud .uhb{animation:fadeIn .4s}
+#admc .rc.out{animation:out .3s var(--ease) forwards;overflow:hidden}
 #pal{position:fixed;inset:0;z-index:80;background:rgba(24,10,0,.5);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;animation:fadeIn .15s}
 .palc{width:min(560px,94vw);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;animation:popIn .2s var(--ease)}
 #palq{width:100%;padding:16px 18px;border:0;border-bottom:1px solid var(--line);background:none;font-size:17px;outline:none}
@@ -648,6 +659,12 @@ kbd{font:600 11px ui-monospace,monospace;padding:1px 6px;border-radius:5px;borde
 body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .chs .lbl>span{display:flex;gap:2px}
+
+/* category / channel "+" buttons: only on hover */
+.catrow .hov,.chs .lbl .hov{opacity:0;transition:opacity .15s,transform .2s var(--spring),background .15s}
+.catrow:hover .hov,.chs .lbl:hover .hov,.hov:focus-visible{opacity:1}
+body.mobile .catrow .hov,body.mobile .chs .lbl .hov{opacity:.7}
+#dkind{margin-bottom:12px}
 
 /* desktop-only touches */
 @media (min-width:901px){.mt{top:-16px}}
@@ -675,7 +692,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
   </section>
   <aside class="mem" id="mem"></aside>
 </div>
-<dialog id="dlg"><h3 id="dt"></h3><input id="di" maxlength="24" autocomplete="off"><div class="row"><button class="btn g" id="dc">Cancel</button><button class="btn p" id="dok">Create</button></div></dialog>
+<dialog id="dlg"><h3 id="dt"></h3><div class="seg" id="dkind" hidden><button type="button" data-v="text"># Text</button><button type="button" data-v="voice">🔊 Voice</button></div><input id="di" maxlength="24" autocomplete="off"><div class="row"><button class="btn g" id="dc">Cancel</button><button class="btn p" id="dok">Create</button></div></dialog>
 <dialog id="pdlg"><h3>Your profile</h3>
 <div class="pv" id="pv"></div>
 <label>Badges</label><div class="bgrid" id="bgrid"></div><p class="phint" id="bgh"></p>
@@ -853,7 +870,8 @@ async function loadMsgs(keep){
 }
 async function loadMembers(){
  const sid=S.sel.s;if(!sid)return;
- const {data}=await sb.from('server_members').select('user_id,nickname').eq('server_id',sid);
+ const [{data},pr]=await Promise.all([sb.from('server_members').select('user_id,nickname').eq('server_id',sid),sb.rpc('has_permission',{sid,perm:'manage_channels'})]);
+ S.perm=S.perm||{};const was=S.perm[sid];S.perm[sid]=!pr.error&&pr.data===true;if(was!==S.perm[sid]&&S.sel.s===sid&&!S.home)renderSide();
  S.members=data||[];await Promise.all([ensureP(S.members.map(m=>m.user_id)),loadRoles(sid)]);if(S.sel.s!==sid)return;renderMem();renderMsgs(true);
 }
 async function openChan(sid,cid){
@@ -861,7 +879,7 @@ async function openChan(sid,cid){
  S.sel={s:sid,c:cid||null};if(cid)S.unread[cid]=0;S.msgs=[];S.members=[];S.loading=!!cid;S.jump=true;
  ensureVcCh(sid);pruneVcChs(sid);
  const chg=S.lastSid!==sid;S.lastSid=sid;
- document.body.classList.remove('nav');renderAll();swapAnim();if(chg)sideAnim();
+ document.body.classList.remove('nav');renderAll();if(chg)swapAnim();
  const on=$('side').querySelector('.ch.on');if(on)on.scrollIntoView({block:'nearest'});
  await Promise.all([loadMsgs(),loadMembers()]);
 }
@@ -909,14 +927,14 @@ function renderSide(){
  const chBtn=c=>{if(c.kind==='voice')return vcBtn(c);const u=S.unread[c.id]||0;return `<button class="ch ${c.id===S.sel.c?'on':''} ${u?'unread':''}" data-c="${c.id}"><span aria-hidden="true">${c.kind==='announcement'?'\ud83d\udce2':'#'}</span>${esc(c.name)}${u?`<span class="n">${u}</span>`:''}</button>`};
  const loose=chs.filter(c=>!cats.some(k=>k.id===c.category_id));
  let list='';
- if(loose.length||!cats.length)list+=`<div class="lbl">Channels<span><button class="ico sm" id="addC" aria-label="Create channel" title="Create channel">+</button><button class="ico sm" id="addV" aria-label="Create voice channel" title="Create voice channel">\ud83d\udd0a</button></span></div>`+loose.map(chBtn).join('');
+ const canMng=s.owner_id===S.me.id||!!(S.perm&&S.perm[s.id]);
+ if(loose.length||!cats.length)list+=`<div class="lbl">Channels${canMng?`<button class="ico sm hov" id="addC" aria-label="Create channel" title="Create channel">+</button>`:''}</div>`+loose.map(chBtn).join('');
  cats.forEach(k=>{
   const items=chs.filter(c=>c.category_id===k.id),closed=!!col[k.id],un=items.reduce((a,c)=>a+(S.unread[c.id]||0),0);
-  list+=`<div class="catrow"><button class="cat" data-k="${k.id}" aria-expanded="${!closed}"><span aria-hidden="true">${closed?'\u25b8':'\u25be'}</span> ${esc(k.name)}${closed&&un?`<span class="n">${un}</span>`:''}</button><button class="ico sm" data-addc="${k.id}" aria-label="Create channel in ${esc(k.name)}" title="Create channel">+</button><button class="ico sm" data-addv="${k.id}" aria-label="Create voice channel in ${esc(k.name)}" title="Create voice channel">\ud83d\udd0a</button></div>`+items.filter(c=>!closed||c.id===S.sel.c).map(chBtn).join('');
+  list+=`<div class="catrow"><button class="cat" data-k="${k.id}" aria-expanded="${!closed}"><span aria-hidden="true">${closed?'\u25b8':'\u25be'}</span> ${esc(k.name)}${closed&&un?`<span class="n">${un}</span>`:''}</button>${canMng?`<button class="ico sm hov" data-addc="${k.id}" aria-label="Create channel in ${esc(k.name)}" title="Create channel">+</button>`:''}</div>`+items.filter(c=>!closed||c.id===S.sel.c).map(chBtn).join('');
  });
- const own=s.owner_id===S.me.id;
- $('side').innerHTML=srvHeader(s)+`<div class="chs">${list}${own?'<button class="ch addcat" id="addCat">+ Add category</button>':''}</div>${meBar()}`;
- const nsc=$('side').querySelector('.chs');if(nsc)nsc.scrollTop=keepTop;
+ $('side').innerHTML=srvHeader(s)+`<div class="chs">${list}${canMng?'<button class="ch addcat" id="addCat">+ Add category</button>':''}</div>${meBar()}`;
+ const nsc=$('side').querySelector('.chs');if(nsc)nsc.scrollTop=keepTop;kxAfterSide();
 }
 function renderMem(){
  if(S.home||!curSrv()){$('mem').innerHTML='';return}
@@ -934,7 +952,7 @@ function renderMem(){
  roles.forEach(r=>{const g=groups.get(r.id);if(g)h+=`<h3>${esc(r.name)} — ${g.length}</h3>`+g.map(m=>row(m,i++)).join('')});
  const on=groups.get('_on');if(on)h+=`<h3>Online — ${on.length}</h3>`+on.map(m=>row(m,i++)).join('');
  if(off.length)h+=`<h3>Offline — ${off.length}</h3>`+off.map(m=>row(m,i++)).join('');
- $('mem').innerHTML=h;
+ $('mem').innerHTML=h;kxAfterMem();
 }
 function renderMsgs(keep){
  $('callBtn').hidden=!(S.home&&S.dmSel);
@@ -950,7 +968,7 @@ function renderMsgs(keep){
  if(S.loading&&!S.msgs.length){el.innerHTML=skel();return}
  const near=el.scrollHeight-el.scrollTop-el.clientHeight<160;
  const re=new RegExp('@'+S.me.username.replace(/\W/g,'\\$&')+'\\b','i');
- const sv=curSrv()||{};let h=`<div class="welcome"><div class="wico">#</div><h1>Welcome to #${esc(c.name)}!</h1><p>This is the start of #${esc(c.name)}. ${esc(c.topic)}</p>${sv.welcome_text?`<div class="wmsg">${fmt(sv.welcome_text)}</div>`:''}</div>`,prev=null;S.rxNext={};
+ const sv=curSrv()||{};S.wSeen=S.wSeen||new Set();const wNew=!S.wSeen.has(c.id);let h=`<div class="welcome ${wNew?'anim':''}"><div class="wico">#</div><h1>Welcome to #${esc(c.name)}!</h1><p>This is the start of #${esc(c.name)}. ${esc(c.topic)}</p>${sv.welcome_text?`<div class="wmsg">${fmt(sv.welcome_text)}</div>`:''}</div>`,prev=null;S.rxNext={};
  S.msgs.forEach(m=>{
   const p=P[m.user_id]||{},first=!prev||prev.user_id!==m.user_id||new Date(m.created_at)-new Date(prev.created_at)>300000;prev=m;
   const g={};(m.reactions||[]).forEach(r=>(g[r.emoji]=g[r.emoji]||[]).push(r.user_id));
@@ -958,7 +976,7 @@ function renderMsgs(keep){
   const ment=m.user_id!==S.me.id&&re.test(m.content),fresh=!S.rendered.has(m.id),ncol=nameColor(m.user_id)||p.accent_color||'inherit';
   h+=`<div class="m ${first?'first':''} ${ment?'ment':''} ${fresh?'fresh':''} ${m.tmp?'tmp':''}" data-mid="${m.id}">${first?av(p):`<div class="gut">${time(m.created_at)}</div>`}<div><div>${first?`<span class="h" data-u="${esc(m.user_id)}" style="color:${esc(ncol)}">${esc(memberName(m.user_id))}${SR[m.user_id]?`<span class="stag mini s-${SR[m.user_id]}">${ROLEL[SR[m.user_id]]}</span>`:''}<time>${time(m.created_at)}</time></span>`:''}</div><div class="tx">${fmt(m.content)}</div>${rxe?`<div class="rx">${rxe}</div>`:''}${m.tmp?'':qrRow(m.id)}</div>${m.tmp?'':`<div class="mt"><button data-rxm="${m.id}" aria-label="Add reaction" title="Add reaction">\ud83d\ude00</button>${m.user_id!==S.me.id?`<button data-rep="${m.id}" aria-label="Report message" title="Report message">\u2691</button>`:''}</div>`}</div>`;
  });
- el.innerHTML=h;S.msgs.forEach(m=>S.rendered.add(m.id));S.rxPrev=S.rxNext;if(hvId){const he=el.querySelector(`.m[data-mid="${hvId}"]`);if(he&&holdId===hvId)he.classList.add('hold','instant')}
+ el.innerHTML=h;S.wSeen.add(c.id);S.msgs.forEach(m=>S.rendered.add(m.id));S.rxPrev=S.rxNext;if(hvId){const he=el.querySelector(`.m[data-mid="${hvId}"]`);if(he&&holdId===hvId)he.classList.add('hold','instant')}
  if(S.jump||(!keep&&near))el.scrollTo({top:el.scrollHeight,behavior:S.jump?'auto':'smooth'});
  if(!S.loading)S.jump=false;
 }
@@ -966,7 +984,9 @@ const renderAll=()=>{renderRail();renderSide();renderMem();renderMsgs()};
 
 /* ---------- actions ---------- */
 let cb;
-function ask(title,ph,fn,ok='Create'){cb=fn;$('dt').textContent=title;$('di').placeholder=ph;$('di').value='';$('dok').textContent=ok;$('dlg').showModal();$('di').focus()}
+function ask(title,ph,fn,ok='Create',kind=false){cb=fn;$('dt').textContent=title;$('di').placeholder=ph;$('di').value='';$('dok').textContent=ok;$('dkind').hidden=!kind;if(kind)setKind('text');$('dlg').showModal();$('di').focus()}
+function setKind(k){pendKind=k;[...$('dkind').children].forEach(b=>b.classList.toggle('on',b.dataset.v===k))}
+$('dkind').onclick=e=>{const b=e.target.closest('[data-v]');if(b){setKind(b.dataset.v);$('di').focus()}};
 const done=()=>{const v=$('di').value.trim();if(v){$('dlg').close();cb(v)}};
 $('dok').onclick=done;$('di').onkeydown=e=>{if(e.key==='Enter')done()};$('dc').onclick=()=>$('dlg').close();
 const first=sid=>{const cs=S.chans[sid]||[];const c=cs.find(x=>x.kind!=='voice');return c&&c.id};
@@ -1095,10 +1115,8 @@ $('side').onclick=e=>{
  if(S.home){if(b.dataset.dm)openDM(b.dataset.dm);else if(b.id==='frTab'){S.dmSel=null;renderAll();swapAnim()}else if(b.id==='gear')openProfile();return}
  if(b.dataset.c)openChan(S.sel.s,b.dataset.c);
  else if(b.id==='gear')openProfile();
- else if(b.id==='addC'){pendCat=null;pendKind='text';ask('Create a channel','Channel name',createChannel)}
- else if(b.id==='addV'){pendCat=null;pendKind='voice';ask('Create a voice channel','Channel name',createChannel)}
- else if(b.dataset.addv){pendCat=b.dataset.addv;pendKind='voice';ask('Create a voice channel','Channel name',createChannel)}
- else if(b.dataset.addc){pendCat=b.dataset.addc;pendKind='text';ask('Create a channel','Channel name',createChannel)}
+ else if(b.id==='addC'){pendCat=null;ask('Create a channel','Channel name',createChannel,'Create',true)}
+ else if(b.dataset.addc){pendCat=b.dataset.addc;ask('Create a channel','Channel name',createChannel,'Create',true)}
  else if(b.id==='addCat')ask('Create a category','Category name',createCategory);
  else if(b.dataset.k){S.col=S.col||{};S.col[b.dataset.k]=!S.col[b.dataset.k];try{localStorage.setItem('kx_col',JSON.stringify(S.col))}catch(e){}renderSide()}
  else if(b.id==='invite')makeInvite();
@@ -1186,7 +1204,7 @@ function cardHTML(p){
  const bn=p.banner_url?esc(cssUrl(p.banner_url)):esc(p.banner_color);
  return `<div class="bn" style="background:${bn}"></div><div class="pvb"><div class="avw"><div class="av ${esc(p.avatar_shape)}" style="background:${avBg(p)}">${p.avatar_url?'':esc(n[0].toUpperCase())}</div><span class="pst" style="background:${st[1]}"></span></div><div class="pn">${esc(n)}</div><div class="pu">${esc(p.username)}${p.pronouns?' \u00b7 '+esc(p.pronouns):''}</div>${SR[p.id]?`<div><span class="stag s-${SR[p.id]}">Kinetix ${ROLEL[SR[p.id]]}</span></div>`:''}${shownBadges(p.id).length?`<div class="bdg">${shownBadges(p.id).map(b=>`<img src="${b.s}" alt="${esc(b.n)}" title="${esc(b.n)}: ${esc(b.d)}">`).join('')}</div>`:''}${p.bio?`<p>${esc(p.bio)}</p>`:''}${(p.custom_status_emoji||p.custom_status_text)?`<div class="pcs">${esc(p.custom_status_emoji)} ${esc(p.custom_status_text)}</div>`:''}</div>`;
 }
-function showCard(id){const p=P[id];if(!p)return;$('ucv').innerHTML=cardHTML(p);$('ucr').hidden=$('ucm').hidden=$('ucfr').hidden=id===S.me.id;$('ucr').dataset.uid=$('ucm').dataset.uid=$('ucfr').dataset.uid=id;setFriendBtn(id);$('ucard').showModal();loadBadges([id]).then(()=>{if($('ucard').open)$('ucv').innerHTML=cardHTML(P[id])})}
+function showCard(id){const p=P[id];if(!p)return;$('ucv').classList.remove('noanim');$('ucv').innerHTML=cardHTML(p);$('ucr').hidden=$('ucm').hidden=$('ucfr').hidden=id===S.me.id;$('ucr').dataset.uid=$('ucm').dataset.uid=$('ucfr').dataset.uid=id;setFriendBtn(id);$('ucard').showModal();loadBadges([id]).then(()=>{if($('ucard').open){$('ucv').classList.add('noanim');$('ucv').innerHTML=cardHTML(P[id])}})}
 $('ucx').onclick=()=>$('ucard').close();
 $('mem').onclick=e=>{const r=e.target.closest('[data-u]');if(r)showCard(r.dataset.u)};
 const pend={};
@@ -1476,7 +1494,7 @@ function renderHomeSide(){
  const oc=$('side').querySelector('.chs'),keepTop=oc?oc.scrollTop:0;
  const n=S.fr.inc.length;
  $('side').innerHTML=`<h2>Direct messages</h2><div class="chs"><button class="ch ${!S.dmSel?'on':''}" id="frTab"><span aria-hidden="true">\ud83d\udc65</span>Friends${n?`<span class="n">${n}</span>`:''}</button><div class="lbl">Messages</div>`+(S.dms.map(d=>{const q=P[d.other]||{};return `<button class="ch dmrow ${d.id===S.dmSel?'on':''} ${d.unread?'unread':''}" data-dm="${d.id}"><span class="avw">${av(q,'s')}<span class="pst" style="background:${STAT[liveStatus(d.other)][1]}"></span></span><span class="dmn">${esc(nm(q))}</span>${d.unread?`<span class="n">${d.unread}</span>`:''}</button>`}).join('')||'<p class="mute" style="padding:6px 10px;font-size:13px">No conversations yet. Add a friend, or open someone\u2019s profile and press Message.</p>')+`</div>${meBar()}`;
- const nc=$('side').querySelector('.chs');if(nc)nc.scrollTop=keepTop;
+ const nc=$('side').querySelector('.chs');if(nc)nc.scrollTop=keepTop;kxAfterSide();
 }
 function renderHomeMain(){
  const el=$('msgs');$('inp').disabled=true;$('inp').placeholder='';$('chn').textContent='Friends';$('cht').textContent='';
@@ -1485,6 +1503,7 @@ function renderHomeMain(){
   (S.fr.inc.length?`<h3>Requests (${S.fr.inc.length})</h3>`+S.fr.inc.map(id=>row(id,`<button class="btn p" data-fa="${id}">Accept</button><button class="btn g" data-fx="${id}">Decline</button>`)).join(''):'')+
   (S.fr.out.length?`<h3>Sent (${S.fr.out.length})</h3>`+S.fr.out.map(id=>row(id,`<button class="btn g" data-fx="${id}">Cancel</button>`)).join(''):'')+
   `<h3>All friends (${S.fr.acc.length})</h3>`+([...S.fr.acc].sort((a,b)=>(liveStatus(a)==='offline')-(liveStatus(b)==='offline')).map(id=>row(id,`<button class="btn p" data-fm="${id}">Message</button><button class="btn g" data-fx="${id}">Remove</button>`)).join('')||'<p class="mute">No friends yet. Add someone by username above, or open a profile and press Add friend.</p>')+`</div>`;
+ kxAfterFr();
 }
 function renderDM(keep){
  const d=S.dms.find(x=>x.id===S.dmSel),el=$('msgs'),q=d?(P[d.other]||{}):{};
@@ -1869,6 +1888,7 @@ async function admTab(t){
  el.innerHTML='<div class="sg">'+'<div class="sc skc"><i class="skl" style="width:60%"></i><i class="skl" style="width:40%"></i></div>'.repeat(6)+'</div>';
  try{await ({overview:aOverview,users:aUsers,reports:aReports,servers:aServers,messages:aMessages,badges:aBadges,announce:aAnnounce,staff:aStaff,updates:aUpdates,screens:aScreens,log:aLog})[t](el)}
  catch(e){el.innerHTML=`<p class="aerr2">${esc(e.message||'Something went wrong.')}</p>`}
+ setTimeout(()=>{if(AD.tab===t)el.classList.remove('in')},900);
 }
 $('admnav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='admx'){$('adm').hidden=true;clearInterval(AD.timer)}else if(b.id==='admk')openPal();else if(b.dataset.t)admTab(b.dataset.t)};
 const chip=(t,c='')=>`<span class="chip ${c}">${t}</span>`;
@@ -2257,7 +2277,23 @@ const NOCOL=['#99a3c7','#000000',''];
 const topRole=uid=>userRoles(uid)[0]||null;
 const nameColor=uid=>{const r=userRoles(uid).find(r=>r.color&&!NOCOL.includes(String(r.color).toLowerCase()));return r?r.color:null};
 const memberName=uid=>{const mb=S.members.find(x=>x.user_id===uid);return (mb&&mb.nickname)||nm(P[uid])};
-function sideAnim(){const el=$('side');el.classList.remove('sidein');void el.offsetWidth;el.classList.add('sidein')}
+function sideAnim(){}
+/* entrance animations play once per element: only things that are new on screen get the .new class */
+const SEEN={rail:new Set(),side:new Set(),sideKey:null,mem:new Set(),memKey:null,fr:new Set(),vc:null};
+function markNew(els,set,keyFn){let i=0;els.forEach(el=>{const k=keyFn(el);if(!k||set.has(k))return;set.add(k);el.classList.add('new');el.style.setProperty('--n',Math.min(i++,12))})}
+function kxAfterSide(){
+ const key=S.home?'home':(S.sel.s||'none');
+ if(SEEN.sideKey!==key){SEEN.sideKey=key;SEEN.side=new Set()}
+ markNew([...$('side').querySelectorAll('.chs>*')],SEEN.side,e=>e.dataset.c||e.dataset.vc||e.dataset.dm||e.id||((e.querySelector('[data-k]')||{dataset:{}}).dataset.k)||(e.className+'|'+e.textContent.slice(0,40)));
+ const vb=$('side').querySelector('.vcbar'),rk=VC.room?VC.room.id:null;
+ if(vb&&rk&&SEEN.vc!==rk){SEEN.vc=rk;vb.classList.add('new')}
+ if(!rk)SEEN.vc=null;
+}
+function kxAfterMem(){
+ const key=S.sel.s;if(SEEN.memKey!==key){SEEN.memKey=key;SEEN.mem=new Set()}
+ markNew([...$('mem').querySelectorAll('.mm')],SEEN.mem,e=>e.dataset.u);
+}
+function kxAfterFr(){markNew([...$('msgs').querySelectorAll('.fr')],SEEN.fr,e=>{const u=e.querySelector('[data-u]');return u&&u.dataset.u+'|'+(e.querySelector('[data-fa]')?'in':e.querySelector('[data-fm]')?'fr':'out')})}
 function onServerUpdate(r){
  if(!r)return;const s=S.servers.find(x=>x.id===r.id);if(!s)return;
  Object.assign(s,r);renderRail();if(!S.home&&S.sel.s===r.id){renderSide();renderMsgs(true)}
@@ -2328,6 +2364,7 @@ async function ssTab(t){
  el.innerHTML='<p class="mute">Loading…</p>';
  try{await ({overview:ssOverview,channels:ssChannels,roles:ssRoles,members:ssMembers,invites:ssInvites,danger:ssDanger})[t](el)}
  catch(e){el.innerHTML=`<p class="aerr2">${esc(dbErr(e))}</p>`}
+ setTimeout(()=>{if(SS.tab===t)el.classList.remove('in')},800);
 }
 /* overview */
 function ssOverview(el){
@@ -2554,6 +2591,7 @@ async function kxIncoming(r,kind){
  }catch(e){}
 }
 function kxAfterRail(){
+ markNew([...$('rail').querySelectorAll('.srv')],SEEN.rail,e=>e.dataset.s||e.id);
  if(!kxOn('titlecount')){if(document.title!=='Kinetix')document.title='Kinetix';return}
  const n=Object.values(S.unread||{}).reduce((a,b)=>a+(b||0),0)+(S.dmUnread||0)+((S.fr&&S.fr.inc.length)||0);
  document.title=(n?'('+n+') ':'')+'Kinetix';
@@ -2621,7 +2659,7 @@ function drawMods(){
  const list=MODS.filter(m=>(MDV.cat==='All'||m.cat===MDV.cat)&&(!MDV.q||(m.name+' '+m.desc).toLowerCase().includes(MDV.q)));
  $('mdg').innerHTML=list.map((m,i)=>{const on=kxOn(m.id);return `<div class="mdcard ${on?'on':''}" style="--i:${i}"><div class="mdct"><b>${esc(m.name)}</b><button type="button" class="sw2" role="switch" aria-checked="${on}" data-mod="${m.id}" aria-label="${esc(m.name)}"><i></i></button></div><p>${esc(m.desc)}</p><span class="mdcat">${m.cat}</span></div>`}).join('')||'<p class="mute">No mods match your search.</p>';
 }
-function openMods(){const d=modsEl();drawMods();try{$('mdcss').value=localStorage.getItem(QCSSK)||''}catch(e){}d.showModal()}
+function openMods(){const d=modsEl();d.classList.add('in');setTimeout(()=>d.classList.remove('in'),900);drawMods();try{$('mdcss').value=localStorage.getItem(QCSSK)||''}catch(e){}d.showModal()}
 applyMods();
 MODS.forEach(m=>{if(kxOn(m.id)&&m.start&&m.id!=='notify')m.start()});
 

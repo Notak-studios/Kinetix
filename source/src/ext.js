@@ -19,7 +19,23 @@ const NOCOL=['#99a3c7','#000000',''];
 const topRole=uid=>userRoles(uid)[0]||null;
 const nameColor=uid=>{const r=userRoles(uid).find(r=>r.color&&!NOCOL.includes(String(r.color).toLowerCase()));return r?r.color:null};
 const memberName=uid=>{const mb=S.members.find(x=>x.user_id===uid);return (mb&&mb.nickname)||nm(P[uid])};
-function sideAnim(){const el=$('side');el.classList.remove('sidein');void el.offsetWidth;el.classList.add('sidein')}
+function sideAnim(){}
+/* entrance animations play once per element: only things that are new on screen get the .new class */
+const SEEN={rail:new Set(),side:new Set(),sideKey:null,mem:new Set(),memKey:null,fr:new Set(),vc:null};
+function markNew(els,set,keyFn){let i=0;els.forEach(el=>{const k=keyFn(el);if(!k||set.has(k))return;set.add(k);el.classList.add('new');el.style.setProperty('--n',Math.min(i++,12))})}
+function kxAfterSide(){
+ const key=S.home?'home':(S.sel.s||'none');
+ if(SEEN.sideKey!==key){SEEN.sideKey=key;SEEN.side=new Set()}
+ markNew([...$('side').querySelectorAll('.chs>*')],SEEN.side,e=>e.dataset.c||e.dataset.vc||e.dataset.dm||e.id||((e.querySelector('[data-k]')||{dataset:{}}).dataset.k)||(e.className+'|'+e.textContent.slice(0,40)));
+ const vb=$('side').querySelector('.vcbar'),rk=VC.room?VC.room.id:null;
+ if(vb&&rk&&SEEN.vc!==rk){SEEN.vc=rk;vb.classList.add('new')}
+ if(!rk)SEEN.vc=null;
+}
+function kxAfterMem(){
+ const key=S.sel.s;if(SEEN.memKey!==key){SEEN.memKey=key;SEEN.mem=new Set()}
+ markNew([...$('mem').querySelectorAll('.mm')],SEEN.mem,e=>e.dataset.u);
+}
+function kxAfterFr(){markNew([...$('msgs').querySelectorAll('.fr')],SEEN.fr,e=>{const u=e.querySelector('[data-u]');return u&&u.dataset.u+'|'+(e.querySelector('[data-fa]')?'in':e.querySelector('[data-fm]')?'fr':'out')})}
 function onServerUpdate(r){
  if(!r)return;const s=S.servers.find(x=>x.id===r.id);if(!s)return;
  Object.assign(s,r);renderRail();if(!S.home&&S.sel.s===r.id){renderSide();renderMsgs(true)}
@@ -90,6 +106,7 @@ async function ssTab(t){
  el.innerHTML='<p class="mute">Loading…</p>';
  try{await ({overview:ssOverview,channels:ssChannels,roles:ssRoles,members:ssMembers,invites:ssInvites,danger:ssDanger})[t](el)}
  catch(e){el.innerHTML=`<p class="aerr2">${esc(dbErr(e))}</p>`}
+ setTimeout(()=>{if(SS.tab===t)el.classList.remove('in')},800);
 }
 /* overview */
 function ssOverview(el){
@@ -316,6 +333,7 @@ async function kxIncoming(r,kind){
  }catch(e){}
 }
 function kxAfterRail(){
+ markNew([...$('rail').querySelectorAll('.srv')],SEEN.rail,e=>e.dataset.s||e.id);
  if(!kxOn('titlecount')){if(document.title!=='Kinetix')document.title='Kinetix';return}
  const n=Object.values(S.unread||{}).reduce((a,b)=>a+(b||0),0)+(S.dmUnread||0)+((S.fr&&S.fr.inc.length)||0);
  document.title=(n?'('+n+') ':'')+'Kinetix';
@@ -383,7 +401,7 @@ function drawMods(){
  const list=MODS.filter(m=>(MDV.cat==='All'||m.cat===MDV.cat)&&(!MDV.q||(m.name+' '+m.desc).toLowerCase().includes(MDV.q)));
  $('mdg').innerHTML=list.map((m,i)=>{const on=kxOn(m.id);return `<div class="mdcard ${on?'on':''}" style="--i:${i}"><div class="mdct"><b>${esc(m.name)}</b><button type="button" class="sw2" role="switch" aria-checked="${on}" data-mod="${m.id}" aria-label="${esc(m.name)}"><i></i></button></div><p>${esc(m.desc)}</p><span class="mdcat">${m.cat}</span></div>`}).join('')||'<p class="mute">No mods match your search.</p>';
 }
-function openMods(){const d=modsEl();drawMods();try{$('mdcss').value=localStorage.getItem(QCSSK)||''}catch(e){}d.showModal()}
+function openMods(){const d=modsEl();d.classList.add('in');setTimeout(()=>d.classList.remove('in'),900);drawMods();try{$('mdcss').value=localStorage.getItem(QCSSK)||''}catch(e){}d.showModal()}
 applyMods();
 MODS.forEach(m=>{if(kxOn(m.id)&&m.start&&m.id!=='notify')m.start()});
 
