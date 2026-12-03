@@ -1,0 +1,10 @@
+{
+  // Cloudflare settings: serve the website folder as a static site.
+  // Works with "Connect GitHub" in Workers & Pages (build command: none, deploy command: npx wrangler deploy).
+  "name": "kinetix",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./website",
+    "not_found_handling": "404-page"
+  }
+}
