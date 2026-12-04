@@ -8,7 +8,7 @@ const STAT={online:['Online','#3ccf7a'],idle:['Away','#f0b132'],dnd:['Do not dis
 const S={me:null,servers:[],chans:{},sel:{s:null,c:null},msgs:[],members:[],unread:{},rt:null};
 const P={};
 Object.assign(S,{home:false,dms:[],dmSel:null,dmMsgs:[],dmUnread:0,fr:{acc:[],inc:[],out:[]},rendered:new Set(),loading:false,jump:false});
-const BUILD=2;
+const BUILD=3;
 let tmpN=0,PV=null;
 try{S.col=JSON.parse(localStorage.getItem("kx_col")||"{}")}catch(e){S.col={}}
 const nm=p=>p?(p.display_name||p.username||'Unknown'):'Unknown';
@@ -43,17 +43,18 @@ function syncA(){
  $('sfs').value=prefs.fs;$('sfv').textContent=prefs.fs+'%';
  $('sts').checked=prefs.ts;$('smb').checked=prefs.mem;$('srm').checked=prefs.rm;
 }
-function openAppearance(){syncA();$('adlg').showModal()}
-$('adlg').addEventListener('click',e=>{
+function openAppearance(){openSettings('appearance')}
+const adlgClick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.closest('#sth'))prefs.theme=b.dataset.v;
  else if(b.closest('#sde'))prefs.density=b.dataset.v;
  else if(b.closest('#ssw'))prefs.accent=b.dataset.c;
  else if(b.id==='sre')prefs=Object.assign({},DEFP);
- else if(b.id==='sdn')return $('adlg').close();
+ else if(b.id==='sdn')return closeSettings();
  else return;
  savePrefs();syncA();
-});
+};
+$('adlg').addEventListener('click',adlgClick);
 $('sac').addEventListener('input',e=>{prefs.accent=e.target.value;savePrefs();[...$('ssw').children].forEach(x=>x.classList.remove('on'))});
 $('sfs').addEventListener('input',e=>{prefs.fs=+e.target.value;$('sfv').textContent=prefs.fs+'%';savePrefs()});
 $('sts').onchange=e=>{prefs.ts=e.target.checked;savePrefs()};
@@ -90,7 +91,7 @@ async function loadBadges(ids){
  const {data:tg}=await sb.rpc('staff_tags',{p_ids:ids});ids.forEach(i=>{delete SR[i]});(tg||[]).forEach(t=>{SR[t.user_id]=t.role});
 }
 function shownBadges(uid){
- const m=BD[uid]||{},ed=S.me&&uid===S.me.id&&$('pdlg').open;
+ const m=BD[uid]||{},ed=S.me&&uid===S.me.id&&profEditing();
  return BADGES.filter(b=>b.k in m&&((ed&&b.k in PBD)?PBD[b.k]:m[b.k]));
 }
 
@@ -115,10 +116,10 @@ async function loadServers(){
 }
 async function loadMsgs(keep){
  const cid=S.sel.c;if(!cid)return;
- const {data,error}=await sb.from('messages').select('id,channel_id,user_id,content,created_at,reactions(emoji,user_id)').eq('channel_id',cid).order('id',{ascending:false}).limit(100);
+ const {data,error}=await sb.from('messages').select('id,channel_id,user_id,content,attachments,created_at,reactions(emoji,user_id)').eq('channel_id',cid).order('id',{ascending:false}).limit(100);
  if(error){S.loading=false;renderMsgs(true);return note(error.message)}
  if(S.sel.c!==cid)return;
- S.msgs=(data||[]).reverse();await ensureP(S.msgs.map(m=>m.user_id));S.rendered=new Set(S.msgs.map(m=>m.id));S.loading=false;renderMsgs(keep);
+ S.msgs=(data||[]).reverse();await Promise.all([ensureP(S.msgs.map(m=>m.user_id)),ensureAtts(S.msgs)]);if(S.sel.c!==cid)return;S.rendered=new Set(S.msgs.map(m=>m.id));S.loading=false;renderMsgs(keep);
 }
 async function loadMembers(){
  const sid=S.sel.s;if(!sid)return;
@@ -139,7 +140,7 @@ async function onMsg(r){
  kxIncoming(r,'msg');
  if(r.channel_id===S.sel.c){
   if(S.msgs.some(m=>m.id===r.id))return;
-  await ensureP([r.user_id]);if(r.channel_id!==S.sel.c||S.msgs.some(m=>m.id===r.id))return;S.msgs=S.msgs.filter(m=>!(m.tmp&&m.user_id===r.user_id&&m.content===r.content));r.reactions=[];S.msgs.push(r);renderMsgs();
+  await Promise.all([ensureP([r.user_id]),ensureAtts([r])]);if(r.channel_id!==S.sel.c||S.msgs.some(m=>m.id===r.id))return;S.msgs=S.msgs.filter(m=>!(m.tmp&&m.user_id===r.user_id&&m.content===r.content));r.reactions=[];S.msgs.push(r);renderMsgs();
  }else if(r.user_id!==S.me.id&&Object.values(S.chans).some(cs=>cs.some(c=>c.id===r.channel_id))){
   S.unread[r.channel_id]=(S.unread[r.channel_id]||0)+1;renderRail();renderSide();
  }
@@ -161,7 +162,7 @@ function subscribe(){
 /* ---------- render ---------- */
 function meBar(){
  const m=S.me,st=STAT[effStatus()]||STAT.online,cs=(m.custom_status_emoji||m.custom_status_text)?`${esc(m.custom_status_emoji)} ${esc(m.custom_status_text)}`.trim():st[0];
- return vcBar()+`<div class="me"><div class="avw" id="stBtn" title="Set your status" style="cursor:pointer">${av(m,'s')}<span class="pst" style="background:${st[1]}"></span></div><div class="nm">${esc(nm(m))}<small>${cs}</small></div><button class="ico" id="gear" aria-label="User settings" title="User settings">\u2699</button></div>`;
+ return vcBar()+`<div class="me"><div class="avw" id="stBtn" title="Set your status" style="cursor:pointer">${av(m,'s')}<span class="pst" style="background:${st[1]}"></span></div><div class="nm">${esc(nm(m))}<small>${cs}</small></div><button class="ico" id="inboxBtn" aria-label="Inbox" title="Inbox">\ud83d\udce5${inboxCount()?`<span class="ibn">${inboxCount()}</span>`:''}</button><button class="ico" id="gear" aria-label="Settings" title="Settings">\u2699</button></div>`;
 }
 function renderRail(){
  $('rail').innerHTML=`<button class="logo${S.home?' on':''}" id="homeBtn" title="Direct messages and friends" aria-label="Direct messages and friends">K${(S.dmUnread+S.fr.inc.length)?`<span class="dot">${S.dmUnread+S.fr.inc.length}</span>`:''}</button><div class="sep"></div>`+S.servers.map(s=>{
@@ -226,9 +227,9 @@ function renderMsgs(keep){
   const g={};(m.reactions||[]).forEach(r=>(g[r.emoji]=g[r.emoji]||[]).push(r.user_id));
   const rxe=Object.entries(g).map(([e,u])=>{const k=m.id+'|'+e,bump=S.rxPrev&&k in S.rxPrev&&S.rxPrev[k]!==u.length;S.rxNext[k]=u.length;return `<button class="${u.includes(S.me.id)?'mine':''} ${bump?'bump':''} ${S.rxPrev&&!(k in S.rxPrev)&&S.rendered.has(m.id)?'pop':''}" data-r="${m.id}" data-e="${esc(e)}">${esc(e)} <b>${u.length}</b></button>`}).join('');
   const ment=m.user_id!==S.me.id&&re.test(m.content),fresh=!S.rendered.has(m.id),ncol=nameColor(m.user_id)||p.accent_color||'inherit';
-  h+=`<div class="m ${first?'first':''} ${ment?'ment':''} ${fresh?'fresh':''} ${m.tmp?'tmp':''}" data-mid="${m.id}">${first?av(p):`<div class="gut">${time(m.created_at)}</div>`}<div><div>${first?`<span class="h" data-u="${esc(m.user_id)}" style="color:${esc(ncol)}">${esc(memberName(m.user_id))}${SR[m.user_id]?`<span class="stag mini s-${SR[m.user_id]}">${ROLEL[SR[m.user_id]]}</span>`:''}<time>${time(m.created_at)}</time></span>`:''}</div><div class="tx">${fmt(m.content)}</div>${rxe?`<div class="rx">${rxe}</div>`:''}${m.tmp?'':qrRow(m.id)}</div>${m.tmp?'':`<div class="mt"><button data-rxm="${m.id}" aria-label="Add reaction" title="Add reaction">\ud83d\ude00</button>${m.user_id!==S.me.id?`<button data-rep="${m.id}" aria-label="Report message" title="Report message">\u2691</button>`:''}</div>`}</div>`;
+  h+=`<div class="m ${first?'first':''} ${ment?'ment':''} ${fresh?'fresh':''} ${m.tmp?'tmp':''}" data-mid="${m.id}">${first?av(p):`<div class="gut">${time(m.created_at)}</div>`}<div><div>${first?`<span class="h" data-u="${esc(m.user_id)}" style="color:${esc(ncol)}">${esc(memberName(m.user_id))}${SR[m.user_id]?`<span class="stag mini s-${SR[m.user_id]}">${ROLEL[SR[m.user_id]]}</span>`:''}<time>${time(m.created_at)}</time></span>`:''}</div>${msgBody(m)}${rxe?`<div class="rx">${rxe}</div>`:''}${m.tmp?'':qrRow(m.id)}</div>${m.tmp?'':`<div class="mt"><button data-rxm="${m.id}" aria-label="Add reaction" title="Add reaction">\ud83d\ude00</button>${m.user_id!==S.me.id?`<button data-rep="${m.id}" aria-label="Report message" title="Report message">\u2691</button>`:''}</div>`}</div>`;
  });
- el.innerHTML=h;S.wSeen.add(c.id);S.msgs.forEach(m=>S.rendered.add(m.id));S.rxPrev=S.rxNext;if(hvId){const he=el.querySelector(`.m[data-mid="${hvId}"]`);if(he&&holdId===hvId)he.classList.add('hold','instant')}
+ el.innerHTML=h;fillAtts(el);S.wSeen.add(c.id);S.msgs.forEach(m=>S.rendered.add(m.id));S.rxPrev=S.rxNext;if(hvId){const he=el.querySelector(`.m[data-mid="${hvId}"]`);if(he&&holdId===hvId)he.classList.add('hold','instant')}
  if(S.jump||(!keep&&near))el.scrollTo({top:el.scrollHeight,behavior:S.jump?'auto':'smooth'});
  if(!S.loading)S.jump=false;
 }
@@ -362,11 +363,12 @@ $('side').onclick=e=>{
  if(e.target.closest('#stBtn'))return openStatusMenu();
  const vu=e.target.closest('.vcp [data-u]');if(vu)return showCard(vu.dataset.u);
  const b=e.target.closest('button');if(!b)return;
- if(b.id==='vcm')return toggleMute();if(b.id==='vcd')return toggleDeaf();if(b.id==='vcl')return leaveCall();
+ if(b.id==='vcm')return toggleMute();if(b.id==='vcc')return makeClip('button');if(b.id==='vcd')return toggleDeaf();if(b.id==='vcl')return leaveCall();
  if(b.dataset.vc){const c=(S.chans[S.sel.s]||[]).find(x=>x.id===b.dataset.vc);if(c)joinVC(c);return}
- if(S.home){if(b.dataset.dm)openDM(b.dataset.dm);else if(b.id==='frTab'){S.dmSel=null;renderAll();swapAnim()}else if(b.id==='gear')openProfile();return}
+ if(S.home){if(b.dataset.dm)openDM(b.dataset.dm);else if(b.id==='frTab'){S.dmSel=null;if(S.ftab==='find')S.ftab='online';renderAll();swapAnim()}else if(b.id==='frFind'){S.dmSel=null;S.ftab='find';renderAll();swapAnim()}else if(b.id==='gear')openSettings();else if(b.id==='inboxBtn')openInbox();else if(b.dataset.pin)togglePin(b.dataset.pin);return}
  if(b.dataset.c)openChan(S.sel.s,b.dataset.c);
- else if(b.id==='gear')openProfile();
+ else if(b.id==='gear')openSettings();
+ else if(b.id==='inboxBtn')openInbox();
  else if(b.id==='addC'){pendCat=null;ask('Create a channel','Channel name',createChannel,'Create',true)}
  else if(b.dataset.addc){pendCat=b.dataset.addc;ask('Create a channel','Channel name',createChannel,'Create',true)}
  else if(b.id==='addCat')ask('Create a category','Category name',createCategory);
@@ -435,13 +437,18 @@ $('inp').onkeydown=e=>{
 $('inp').addEventListener('input',()=>growInp());
 function growInp(){const i=$('inp');i.style.height='auto';i.style.height=Math.min(i.scrollHeight,200)+'px'}
 async function sendText(){
- const inp=$('inp'),t=inp.value.trim();if(!t||inp.disabled)return;
- if(S.home){await sendDM(kxSend(t),inp);growInp();return}
+ const inp=$('inp');let t=inp.value.trim();const atts=ATT.pend.slice();
+ if((!t&&!atts.length)||inp.disabled||ATT.busy)return;
+ if(t&&!atts.length&&kxCommand(t)){inp.value='';growInp();return}
+ t=kxSend(t);
+ if(S.home){await sendDM(t,inp,atts);growInp();return}
  if(!curChan())return;
  inp.value='';growInp();
- const tmp={id:'t'+(++tmpN),channel_id:S.sel.c,user_id:S.me.id,content:kxSend(t).slice(0,4000),created_at:new Date().toISOString(),reactions:[],tmp:true};
+ let uploaded=[];
+ if(atts.length){try{uploaded=await uploadAtts(atts)}catch(e){inp.value=t;growInp();return toast(e.message||'Upload failed.')}}
+ const tmp={id:'t'+(++tmpN),channel_id:S.sel.c,user_id:S.me.id,content:t.slice(0,4000),attachments:uploaded,created_at:new Date().toISOString(),reactions:[],tmp:true};
  S.msgs.push(tmp);S.jump=true;renderMsgs();kxSent(tmp.content);
- const {data,error}=await sb.from('messages').insert({channel_id:tmp.channel_id,user_id:S.me.id,content:tmp.content}).select('id,channel_id,user_id,content,created_at').single();
+ const {data,error}=await sb.from('messages').insert({channel_id:tmp.channel_id,user_id:S.me.id,content:tmp.content,attachments:uploaded}).select('id,channel_id,user_id,content,attachments,created_at').single();
  S.msgs=S.msgs.filter(m=>m!==tmp);
  if(error){inp.value=t;growInp();renderMsgs(true);return note(error.message)}
  note('');
@@ -450,11 +457,11 @@ async function sendText(){
 }
 
 /* ---------- profile ---------- */
-const readP=()=>({display_name:$('pn').value.trim(),pronouns:$('pp').value.trim(),bio:$('pb').value.trim(),accent_color:$('pa').value,banner_color:$('pbn').value,avatar_shape:$('psh').value,status:$('pstat').value,custom_status_emoji:$('pe').value.trim(),custom_status_text:$('pt').value.trim()});
+const readP=()=>({...profExtra(),display_name:$('pn').value.trim(),pronouns:$('pp').value.trim(),bio:$('pb').value.trim(),accent_color:$('pa').value,banner_color:$('pbn').value,avatar_shape:$('psh').value,status:$('pstat').value,custom_status_emoji:$('pe').value.trim(),custom_status_text:$('pt').value.trim()});
 function cardHTML(p){
- const n=nm(p),lk=(S.me&&p.id===S.me.id&&$('pdlg').open)?(p.status==='invisible'?'offline':p.status):liveStatus(p.id),st=STAT[lk]||STAT.offline;
+ const n=nm(p),lk=(S.me&&p.id===S.me.id&&profEditing())?(p.status==='invisible'?'offline':p.status):liveStatus(p.id),st=STAT[lk]||STAT.offline;
  const bn=p.banner_url?esc(cssUrl(p.banner_url)):esc(p.banner_color);
- return `<div class="bn" style="background:${bn}"></div><div class="pvb"><div class="avw"><div class="av ${esc(p.avatar_shape)}" style="background:${avBg(p)}">${p.avatar_url?'':esc(n[0].toUpperCase())}</div><span class="pst" style="background:${st[1]}"></span></div><div class="pn">${esc(n)}</div><div class="pu">${esc(p.username)}${p.pronouns?' \u00b7 '+esc(p.pronouns):''}</div>${SR[p.id]?`<div><span class="stag s-${SR[p.id]}">Kinetix ${ROLEL[SR[p.id]]}</span></div>`:''}${shownBadges(p.id).length?`<div class="bdg">${shownBadges(p.id).map(b=>`<img src="${b.s}" alt="${esc(b.n)}" title="${esc(b.n)}: ${esc(b.d)}">`).join('')}</div>`:''}${p.bio?`<p>${esc(p.bio)}</p>`:''}${(p.custom_status_emoji||p.custom_status_text)?`<div class="pcs">${esc(p.custom_status_emoji)} ${esc(p.custom_status_text)}</div>`:''}</div>`;
+ return `<div class="pvi cs-${esc(p.card_style||'solid')}"><div class="bn" style="background:${bn}"></div><div class="pvb"><div class="avw fr-${esc(p.avatar_frame||'none')}"><div class="av ${esc(p.avatar_shape)}" style="background:${avBg(p)}">${p.avatar_url?'':esc(n[0].toUpperCase())}</div><span class="pst" style="background:${st[1]}"></span></div><div class="pn">${esc(n)}</div><div class="pu">${esc(p.username)}${p.pronouns?' \u00b7 '+esc(p.pronouns):''}</div>${SR[p.id]?`<div><span class="stag s-${SR[p.id]}">Kinetix ${ROLEL[SR[p.id]]}</span></div>`:''}${shownBadges(p.id).length?`<div class="bdg">${shownBadges(p.id).map(b=>`<img src="${b.s}" alt="${esc(b.n)}" title="${esc(b.n)}: ${esc(b.d)}">`).join('')}</div>`:''}${p.bio?`<p>${esc(p.bio)}</p>`:''}${(p.custom_status_emoji||p.custom_status_text)?`<div class="pcs">${esc(p.custom_status_emoji)} ${esc(p.custom_status_text)}</div>`:''}${profExtrasHTML(p)}</div></div>`;
 }
 function showCard(id){const p=P[id];if(!p)return;$('ucv').classList.remove('noanim');$('ucv').innerHTML=cardHTML(p);$('ucr').hidden=$('ucm').hidden=$('ucfr').hidden=id===S.me.id;$('ucr').dataset.uid=$('ucm').dataset.uid=$('ucfr').dataset.uid=id;setFriendBtn(id);$('ucard').showModal();loadBadges([id]).then(()=>{if($('ucard').open){$('ucv').classList.add('noanim');$('ucv').innerHTML=cardHTML(P[id])}})}
 $('ucx').onclick=()=>$('ucard').close();
@@ -527,14 +534,14 @@ $('bgrid').onclick=e=>{
  const m=BD[S.me.id]||{},k=b.dataset.b;if(!(k in m))return;
  PBD[k]=!((k in PBD)?PBD[k]:m[k]);renderBgrid();prevP();
 };
-function openProfile(){
- const m=S.me;resetPend();perr('');
+function loadProfileForm(){
+ const m=S.me;resetPend();perr('');fillProfExtra(m);
  $('pn').value=m.display_name||'';$('pp').value=m.pronouns||'';$('pb').value=m.bio||'';$('pa').value=m.accent_color;$('pbn').value=m.banner_color;$('psh').value=m.avatar_shape;$('pstat').value=m.status==='offline'?'online':m.status;$('pe').value=m.custom_status_emoji||'';$('pt').value=m.custom_status_text||'';
- renderBgrid();prevP();$('pdlg').showModal();
- loadBadges([S.me.id]).then(()=>{if($('pdlg').open){renderBgrid();prevP()}});
+ renderBgrid();prevP();
+ loadBadges([S.me.id]).then(()=>{if(profEditing()){renderBgrid();prevP()}});
 }
 $('pdlg').addEventListener('input',prevP);$('pdlg').addEventListener('change',prevP);
-$('pc').onclick=()=>$('pdlg').close();
+$('pc').onclick=()=>loadProfileForm();
 $('psv').onclick=async()=>{
  const v=readP(),old=S.me;perr('');$('psv').disabled=true;$('psv').textContent='Saving\u2026';
  try{
@@ -550,11 +557,11 @@ $('psv').onclick=async()=>{
    const er=rs.find(r=>r.error);if(er)throw er.error;
    chg.forEach(([k,v])=>{mine[k]=v});
   }
-  S.me=data;P[data.id]=data;$('pdlg').close();renderAll();trackPresence();
+  S.me=data;P[data.id]=data;renderAll();trackPresence();toast('Profile saved.');prevP();
  }catch(e){perr(e.message||'Could not save your profile.')}
  finally{$('psv').disabled=false;$('psv').textContent='Save profile'}
 };
-$('plo').onclick=async()=>{$('pdlg').close();await sb.auth.signOut()};
+$('plo').onclick=async()=>{closeSettings(true);await sb.auth.signOut()};
 
 /* ---------- auth ---------- */
 let mode='login';
@@ -646,7 +653,7 @@ async function loadFriends(){
  const {data}=await sb.from('friendships').select('requester_id,addressee_id,status');
  const acc=[],inc=[],out=[];
  (data||[]).forEach(f=>{const o=f.requester_id===S.me.id?f.addressee_id:f.requester_id;if(f.status==='accepted')acc.push(o);else if(f.addressee_id===S.me.id)inc.push(o);else out.push(o)});
- S.fr={acc,inc,out};await ensureP([...acc,...inc,...out]);
+ S.fr={acc,inc,out};await Promise.all([ensureP([...acc,...inc,...out]),loadBlocks()]);
  renderRail();if(S.home){renderHomeSide();if(!S.dmSel)renderHomeMain()}
 }
 async function addFriend(id){
@@ -701,9 +708,9 @@ async function openDM(cid){
  S.home=true;S.dmSel=cid;S.dmMsgs=[];S.loading=true;S.jump=true;
  document.body.classList.add('home');document.body.classList.remove('nav');
  renderAll();swapAnim();
- const {data}=await sb.from('dm_messages').select('id,conversation_id,user_id,content,created_at').eq('conversation_id',cid).order('id',{ascending:false}).limit(100);
+ const {data}=await sb.from('dm_messages').select('id,conversation_id,user_id,content,attachments,created_at').eq('conversation_id',cid).order('id',{ascending:false}).limit(100);
  if(S.dmSel!==cid)return;
- S.dmMsgs=(data||[]).reverse();S.rendered=new Set(S.dmMsgs.map(m=>m.id));S.loading=false;
+ S.dmMsgs=(data||[]).reverse();await ensureAtts(S.dmMsgs);if(S.dmSel!==cid)return;S.rendered=new Set(S.dmMsgs.map(m=>m.id));S.loading=false;
  renderMsgs();markDMRead(cid);
 }
 async function openDMWith(uid){
@@ -717,7 +724,7 @@ function markDMRead(cid){
  if(lastId)sb.from('dm_participants').update({last_read_message_id:lastId}).eq('conversation_id',cid).eq('user_id',S.me.id).then(()=>{});
 }
 async function onDM(r){
- kxIncoming(r,'dm');
+ kxIncoming(r,'dm');await ensureAtts([r]);
  if(S.home&&S.dmSel===r.conversation_id){
   S.dmMsgs=S.dmMsgs.filter(m=>!(m.tmp&&m.user_id===r.user_id&&m.content===r.content));
   if(S.dmMsgs.some(m=>m.id===r.id))return;
@@ -730,48 +737,20 @@ async function onDM(r){
  if(d&&r.user_id!==S.me.id&&!dnd())toast('New message from @'+((P[d.other]||{}).username||'someone'));
  renderRail();if(S.home)renderHomeSide();
 }
-async function sendDM(t,inp){
+async function sendDM(t,inp,atts){
  if(!S.dmSel)return;
- inp.value='';
- const tmp={id:'t'+(++tmpN),conversation_id:S.dmSel,user_id:S.me.id,content:t.slice(0,4000),created_at:new Date().toISOString(),tmp:true};
- S.dmMsgs.push(tmp);S.jump=true;renderMsgs();
- const {data,error}=await sb.from('dm_messages').insert({conversation_id:tmp.conversation_id,user_id:S.me.id,content:tmp.content}).select('id,conversation_id,user_id,content,created_at').single();
+ const cid=S.dmSel;inp.value='';
+ let uploaded=[];
+ if(atts&&atts.length){try{uploaded=await uploadAtts(atts)}catch(e){inp.value=t;return toast(e.message||'Upload failed.')}}
+ const tmp={id:'t'+(++tmpN),conversation_id:cid,user_id:S.me.id,content:t.slice(0,4000),attachments:uploaded,created_at:new Date().toISOString(),tmp:true};
+ S.dmMsgs.push(tmp);S.jump=true;renderMsgs();kxSent(tmp.content);
+ const {data,error}=await sb.from('dm_messages').insert({conversation_id:cid,user_id:S.me.id,content:tmp.content,attachments:uploaded}).select('id,conversation_id,user_id,content,attachments,created_at').single();
  S.dmMsgs=S.dmMsgs.filter(m=>m!==tmp);
  if(error){inp.value=t;renderMsgs(true);return toast(error.message)}
  if(!S.dmMsgs.some(m=>m.id===data.id)){S.rendered.add(data.id);S.dmMsgs.push(data)}
- const d=S.dms.find(x=>x.id===tmp.conversation_id);if(d){d.last=data;sortDMs()}
- renderMsgs(true);markDMRead(tmp.conversation_id);
+ const d=S.dms.find(x=>x.id===cid);if(d){d.last=data;sortDMs()}
+ renderMsgs(true);markDMRead(cid);
 }
-function renderHomeSide(){
- const oc=$('side').querySelector('.chs'),keepTop=oc?oc.scrollTop:0;
- const n=S.fr.inc.length;
- $('side').innerHTML=`<h2>Direct messages</h2><div class="chs"><button class="ch ${!S.dmSel?'on':''}" id="frTab"><span aria-hidden="true">\ud83d\udc65</span>Friends${n?`<span class="n">${n}</span>`:''}</button><div class="lbl">Messages</div>`+(S.dms.map(d=>{const q=P[d.other]||{};return `<button class="ch dmrow ${d.id===S.dmSel?'on':''} ${d.unread?'unread':''}" data-dm="${d.id}"><span class="avw">${av(q,'s')}<span class="pst" style="background:${STAT[liveStatus(d.other)][1]}"></span></span><span class="dmn">${esc(nm(q))}</span>${d.unread?`<span class="n">${d.unread}</span>`:''}</button>`}).join('')||'<p class="mute" style="padding:6px 10px;font-size:13px">No conversations yet. Add a friend, or open someone\u2019s profile and press Message.</p>')+`</div>${meBar()}`;
- const nc=$('side').querySelector('.chs');if(nc)nc.scrollTop=keepTop;kxAfterSide();
-}
-function renderHomeMain(){
- const el=$('msgs');$('inp').disabled=true;$('inp').placeholder='';$('chn').textContent='Friends';$('cht').textContent='';
- const row=(id,btns)=>{const q=P[id]||{};return `<div class="fr"><div class="frl" data-u="${id}"><span class="avw">${av(q,'s')}<span class="pst" style="background:${STAT[liveStatus(id)][1]}"></span></span><div><b>${esc(nm(q))}</b><div class="mute small">@${esc(q.username||'')} \u00b7 ${STAT[liveStatus(id)][0]}</div></div></div><div class="frb">${btns}</div></div>`};
- el.innerHTML=`<div class="fp"><h2>Friends</h2><div class="arow"><input id="fan" class="asr" placeholder="Add a friend by username" autocomplete="off" maxlength="32"><button class="btn p" id="fab" style="white-space:nowrap">Add friend</button></div>`+
-  (S.fr.inc.length?`<h3>Requests (${S.fr.inc.length})</h3>`+S.fr.inc.map(id=>row(id,`<button class="btn p" data-fa="${id}">Accept</button><button class="btn g" data-fx="${id}">Decline</button>`)).join(''):'')+
-  (S.fr.out.length?`<h3>Sent (${S.fr.out.length})</h3>`+S.fr.out.map(id=>row(id,`<button class="btn g" data-fx="${id}">Cancel</button>`)).join(''):'')+
-  `<h3>All friends (${S.fr.acc.length})</h3>`+([...S.fr.acc].sort((a,b)=>(liveStatus(a)==='offline')-(liveStatus(b)==='offline')).map(id=>row(id,`<button class="btn p" data-fm="${id}">Message</button><button class="btn g" data-fx="${id}">Remove</button>`)).join('')||'<p class="mute">No friends yet. Add someone by username above, or open a profile and press Add friend.</p>')+`</div>`;
- kxAfterFr();
-}
-function renderDM(keep){
- const d=S.dms.find(x=>x.id===S.dmSel),el=$('msgs'),q=d?(P[d.other]||{}):{};
- $('inp').disabled=false;$('chn').textContent='@ '+(q.username||'');{const stl=d?STAT[liveStatus(d.other)][0]:'';$('cht').textContent=nm(q)+(stl?' \u00b7 '+stl:'')}$('inp').placeholder='Message @'+(q.username||'');
- if(S.loading&&!S.dmMsgs.length){el.innerHTML=skel();return}
- const near=el.scrollHeight-el.scrollTop-el.clientHeight<160;
- let h=`<div class="welcome"><div style="margin-bottom:10px">${av(q)}</div><h1>${esc(nm(q))}</h1><p>This is the start of your conversation with @${esc(q.username||'')}.</p></div>`,prev=null;
- S.dmMsgs.forEach(m=>{
-  const u=P[m.user_id]||{},first=!prev||prev.user_id!==m.user_id||new Date(m.created_at)-new Date(prev.created_at)>300000;prev=m;
-  h+=`<div class="m ${first?'first':''} ${S.rendered.has(m.id)?'':'fresh'} ${m.tmp?'tmp':''}">${first?av(u):`<div class="gut">${time(m.created_at)}</div>`}<div><div>${first?`<span class="h" data-u="${esc(m.user_id)}" style="color:${esc(u.accent_color||'inherit')}">${esc(nm(u))}<time>${time(m.created_at)}</time></span>`:''}</div><div class="tx">${fmt(m.content)}</div></div></div>`;
- });
- el.innerHTML=h;S.dmMsgs.forEach(m=>S.rendered.add(m.id));
- if(S.jump||(!keep&&near))el.scrollTo({top:el.scrollHeight,behavior:S.jump?'auto':'smooth'});
- if(!S.loading)S.jump=false;
-}
-
 /* ---------- reports, blocked screen ---------- */
 const REASONS=[['spam','Spam'],['harassment','Harassment or bullying'],['hate','Hate speech'],['sexual','Sexual content'],['violence','Violence or threats'],['self_harm','Self-harm'],['scam','Scam or fraud'],['impersonation','Impersonation'],['other','Something else']];
 const RL=Object.fromEntries(REASONS);
@@ -912,7 +891,7 @@ function syncOcc(sid){
  (S.chans[sid]||[]).forEach(c=>{delete OCC[c.id]});
  Object.entries(ch.presenceState()).forEach(([k,arr])=>arr.forEach(m=>{
   if(!m.room)return;const u=m.uid||k,l=OCC[m.room]=OCC[m.room]||[];
-  if(!l.some(x=>x.uid===u))l.push({uid:u,muted:!!m.muted,deaf:!!m.deaf});
+  if(!l.some(x=>x.uid===u))l.push({uid:u,muted:!!m.muted,deaf:!!m.deaf,clips:!!m.clips});
  }));
  ensureP(Object.values(OCC).flat().map(m=>m.uid)).then(()=>{if(S.me)renderSide()});
  if(VC.room&&VC.room.sid===sid){
@@ -922,17 +901,17 @@ function syncOcc(sid){
 }
 function trackVC(){
  const r=VC.room;if(!r||r.kind!=='vc')return;
- const ch=VCH[r.sid];if(ch&&VCR[r.sid])ch.track({uid:S.me.id,room:r.id,muted:VC.muted,deaf:VC.deaf});
+ const ch=VCH[r.sid];if(ch&&VCR[r.sid])ch.track({uid:S.me.id,room:r.id,muted:VC.muted,deaf:VC.deaf,clips:clipsOn()});
 }
 function vcBtn(c){
  const here=VC.room&&VC.room.id===c.id,occ=OCC[c.id]||[];
  return `<button class="ch vc ${here?'on':''}" data-vc="${c.id}" title="Join voice channel"><span aria-hidden="true">\ud83d\udd0a</span>${esc(c.name)}${occ.length?`<span class="n vn">${occ.length}</span>`:''}</button>`+
- (occ.length?`<div class="vcp">${occ.map(m=>{const q=P[m.uid]||{};return `<div class="vcu" data-u="${esc(m.uid)}"><span data-vu="${esc(m.uid)}" class="vav ${VC.speak[m.uid]?'speak':''}">${av(q,'s')}</span><span class="vun">${esc(nm(q))}</span>${m.deaf?'<span title="Deafened">\ud83d\ude49</span>':m.muted?'<span title="Muted">\ud83d\udd07</span>':''}</div>`}).join('')}</div>`:'');
+ (occ.length?`<div class="vcp">${occ.map(m=>{const q=P[m.uid]||{};return `<div class="vcu" data-u="${esc(m.uid)}"><span data-vu="${esc(m.uid)}" class="vav ${VC.speak[m.uid]?'speak':''}">${av(q,'s')}</span><span class="vun">${esc(nm(q))}</span>${m.clips?'<span title="Clips are on for this person">\ud83c\udfac</span>':''}${m.deaf?'<span title="Deafened">\ud83d\ude49</span>':m.muted?'<span title="Muted">\ud83d\udd07</span>':''}</div>`}).join('')}</div>`:'');
 }
 function vcBar(){
  const r=VC.room;if(!r)return '';
  const t=r.kind==='vc'?'Voice connected':r.ringing?'Ringing\u2026':'In call',w=r.kind==='vc'?'#'+esc(r.name):(r.ringing?'Calling ':'With ')+esc(r.name);
- return `<div class="vcbar"><div class="vcs"><div class="vct"><span class="vcd"></span>${t}</div><div class="mute small vcw">${w}</div></div><div class="vcb"><button id="vcm" class="${VC.muted?'off':''}" title="${VC.muted?'Unmute':'Mute'}" aria-label="${VC.muted?'Unmute':'Mute'}">${VC.muted?'\ud83d\udd07':'\ud83c\udf99\ufe0f'}</button><button id="vcd" class="${VC.deaf?'off':''}" title="${VC.deaf?'Undeafen':'Deafen'}" aria-label="${VC.deaf?'Undeafen':'Deafen'}">${VC.deaf?'\ud83d\ude49':'\ud83c\udfa7'}</button><button id="vcl" class="leave" title="Leave" aria-label="Leave">Leave</button></div></div>`;
+ return `<div class="vcbar"><div class="vcs"><div class="vct"><span class="vcd"></span>${t}</div><div class="mute small vcw">${w}</div></div><div class="vcb"><button id="vcm" class="${VC.muted?'off':''}" title="${VC.muted?'Unmute':'Mute'}" aria-label="${VC.muted?'Unmute':'Mute'}">${VC.muted?'\ud83d\udd07':'\ud83c\udf99\ufe0f'}</button><button id="vcd" class="${VC.deaf?'off':''}" title="${VC.deaf?'Undeafen':'Deafen'}" aria-label="${VC.deaf?'Undeafen':'Deafen'}">${VC.deaf?'\ud83d\ude49':'\ud83c\udfa7'}</button>${clipsOn()?'<button id="vcc" title="Clip it! (Ctrl+Shift+C)" aria-label="Clip the last seconds">\ud83c\udfac</button>':''}<button id="vcl" class="leave" title="Leave" aria-label="Leave">Leave</button></div></div>`;
 }
 function outCh(uid){
  if(!OUT[uid])OUT[uid]=new Promise(res=>{
@@ -957,7 +936,7 @@ async function startMedia(room){
  try{VC.local=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
  catch(e){toast('Microphone access was blocked. Allow it in your browser to use voice.');return false}
  Object.assign(VC,{room,pcs:{},ice:{},aud:{},an:{},speak:{},seen:new Set(),muted:false,deaf:false,wasMuted:false});
- watch(S.me.id,VC.local);renderSide();return true;
+ watch(S.me.id,VC.local);clipStart(VC.local);renderSide();return true;
 }
 function getPC(uid){
  if(VC.pcs[uid])return VC.pcs[uid];
@@ -1004,7 +983,7 @@ async function onSig(m){
 function attachAudio(uid,stream){
  let a=VC.aud[uid];if(!a){a=new Audio();a.autoplay=true;a.playsInline=true;VC.aud[uid]=a}
  a.srcObject=stream;a.muted=VC.deaf;a.play().catch(()=>{});
- watch(uid,stream);
+ watch(uid,stream);clipAdd(uid,stream);
 }
 function watch(uid,stream){
  try{
@@ -1026,7 +1005,7 @@ function dropPeer(uid){
  const pc=VC.pcs[uid];if(pc){pc.onconnectionstatechange=null;try{pc.close()}catch(e){}}
  delete VC.pcs[uid];delete VC.ice[uid];
  if(VC.aud[uid]){VC.aud[uid].srcObject=null;delete VC.aud[uid]}
- delete VC.an[uid];delete VC.speak[uid];
+ delete VC.an[uid];delete VC.speak[uid];clipRemove(uid);
  if(VC.room&&VC.room.kind==='dm'&&VC.room.connected&&!Object.keys(VC.pcs).length){leaveCall();toast('Call ended.')}
  else if(S.me)renderSide();
 }
@@ -1047,7 +1026,7 @@ function leaveCall(){
  if(r.kind==='dm'&&r.ringing)sendTo(r.peer,'cancel',{cid:r.id});
  peers.forEach(u=>dropPeer(u));
  if(VC.local)VC.local.getTracks().forEach(t=>t.stop());
- clearInterval(VC.tick);clearTimeout(VC.ringT);stopRing();
+ clearInterval(VC.tick);clearTimeout(VC.ringT);stopRing();clipStop();
  Object.assign(VC,{room:null,local:null,pcs:{},ice:{},aud:{},an:{},speak:{},tick:null,muted:false,deaf:false});
  if(r.kind==='vc'&&VCH[r.sid])VCH[r.sid].untrack();
  setTimeout(closeOut,1500);

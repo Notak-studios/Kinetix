@@ -374,5 +374,14 @@ $('#install').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null}e
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 show(location.hash.slice(1)||'home',false);
 </script>
+<canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:60"></canvas>
+<script>
+/* Winter event: snow from 1 to 28 December */
+(()=>{const d=new Date(),cv=document.getElementById('snow');if(d.getMonth()!==11||d.getDate()>28||matchMedia('(prefers-reduced-motion: reduce)').matches){cv.remove();return}
+ const x=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);const sz=()=>{cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'};sz();addEventListener('resize',sz);
+ const f=Array.from({length:110},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.8,v:Math.random()*.6+.35,p:Math.random()*6.28,s:Math.random()*.6+.2}));
+ (function t(){requestAnimationFrame(t);if(document.hidden)return;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,innerWidth,innerHeight);for(const o of f){o.y+=o.v*(1+o.r*.25);o.p+=.012;o.x+=Math.sin(o.p)*o.s*.6;if(o.y>innerHeight+5){o.y=-5;o.x=Math.random()*innerWidth}x.beginPath();x.fillStyle='rgba(255,255,255,'+(.35+o.r*.2)+')';x.arc(o.x,o.y,o.r,0,6.283);x.fill()}})();
+})();
+</script>
 </body>
 </html>

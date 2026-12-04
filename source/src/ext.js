@@ -316,7 +316,7 @@ function kxFmt(t){
  for(const m of am)if(m.post)h=m.post(h,t);
  return h;
 }
-function kxSend(t){for(const m of activeMods())if(m.send)t=m.send(t);return t}
+function kxSend(t){t=eggSend(t);for(const m of activeMods())if(m.send)t=m.send(t);return t}
 function kxSent(t){if(kxOn('confetti')&&/🎉|\bgg\b/i.test(t))confetti()}
 async function kxIncoming(r,kind){
  try{
@@ -377,15 +377,14 @@ function confetti(){
 /* mods dialog */
 function modsEl(){
  let d=$('mdlg');if(d)return d;
- d=document.createElement('dialog');d.id='mdlg';
+ d=document.createElement('div');d.id='mdlg';
  d.innerHTML=`<div class="mdh"><div><h3>🧩 Kinetix Mods</h3><p class="mute small" style="margin:0">Plugins that change how Kinetix looks and works for you. Nobody else sees your mods.</p></div><button class="ico" id="mdx" aria-label="Close">✕</button></div>
  <div class="mdt"><input id="mdq" class="asr" placeholder="Search mods" autocomplete="off"><div class="seg" id="mdc"></div></div>
  <div class="mdg" id="mdg"></div>
  <details class="qcss"><summary><b>QuickCSS</b> <span class="mute small">Write your own CSS to restyle Kinetix. Applies instantly.</span></summary><textarea id="mdcss" class="asr mono" spellcheck="false" placeholder=".m .tx { font-size: 16px; }"></textarea><div class="row"><button class="btn g" id="mdcr" type="button">Clear</button></div></details>
  <p class="mute small" style="margin:12px 0 0">Mods are built in and checked by the Kinetix team. Never paste code someone sends you into your browser to "unlock" things; that is how accounts get stolen.</p>`;
- document.body.appendChild(d);
  d.addEventListener('click',e=>{
-  if(e.target===d||e.target.id==='mdx')return d.close();
+  if(e.target.id==='mdx')return closeSettings();
   const t=e.target.closest('[data-mod]');if(t){const on=!kxOn(t.dataset.mod);setMod(t.dataset.mod,on);t.setAttribute('aria-checked',on);t.closest('.mdcard').classList.toggle('on',on);return}
   const c=e.target.closest('[data-mc]');if(c){MDV.cat=c.dataset.mc;drawMods()}
   if(e.target.id==='mdcr'){$('mdcss').value='';try{localStorage.removeItem(QCSSK)}catch(err){}applyMods()}
@@ -401,7 +400,8 @@ function drawMods(){
  const list=MODS.filter(m=>(MDV.cat==='All'||m.cat===MDV.cat)&&(!MDV.q||(m.name+' '+m.desc).toLowerCase().includes(MDV.q)));
  $('mdg').innerHTML=list.map((m,i)=>{const on=kxOn(m.id);return `<div class="mdcard ${on?'on':''}" style="--i:${i}"><div class="mdct"><b>${esc(m.name)}</b><button type="button" class="sw2" role="switch" aria-checked="${on}" data-mod="${m.id}" aria-label="${esc(m.name)}"><i></i></button></div><p>${esc(m.desc)}</p><span class="mdcat">${m.cat}</span></div>`}).join('')||'<p class="mute">No mods match your search.</p>';
 }
-function openMods(){const d=modsEl();d.classList.add('in');setTimeout(()=>d.classList.remove('in'),900);drawMods();try{$('mdcss').value=localStorage.getItem(QCSSK)||''}catch(e){}d.showModal()}
+function openMods(){openSettings('mods')}
+function showModsPane(host){const d=modsEl();if(d.parentNode!==host)host.appendChild(d);d.classList.add('in');setTimeout(()=>d.classList.remove('in'),900);drawMods();try{$('mdcss').value=localStorage.getItem(QCSSK)||''}catch(e){}}
 applyMods();
 MODS.forEach(m=>{if(kxOn(m.id)&&m.start&&m.id!=='notify')m.start()});
 

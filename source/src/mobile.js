@@ -72,6 +72,8 @@
  function closeSheet(){const s=$('msheet');if(!s)return;s.classList.remove('show');setTimeout(()=>{s.hidden=true;document.querySelectorAll('.m.press').forEach(x=>x.classList.remove('press'))},300)}
  /* Android back button: close the top layer instead of leaving the app */
  const closeTop=()=>{
+  for(const id of ['lbx','pal','inbox']){const x=$(id);if(x&&!x.hidden){x.hidden=true;return true}}
+  const sw=$('setw');if(sw&&!sw.hidden&&!document.querySelector('dialog[open]')){closeSettings();return true}
   const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();return true}
   const sh=$('msheet');if(sh&&!sh.hidden){closeSheet();return true}
   if(!$('rxm').hidden){closeRx();return true}

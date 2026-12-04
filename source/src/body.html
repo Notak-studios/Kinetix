@@ -3,6 +3,7 @@
 <div id="fe" hidden><label for="ae">Email</label><input id="ae" type="email" autocomplete="email"></div>
 <label for="au" id="aul">Username</label><input id="au" autocomplete="username">
 <label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password">
+<p class="fpw"><button id="afp" type="button">Forgot password?</button></p>
 <div id="aerr" role="alert"></div>
 <button class="btn p" id="asubmit">Log in</button>
 <p class="note">Your account syncs across devices.</p>
@@ -14,7 +15,7 @@
     <header class="top"><button class="ico menu" id="menu" aria-label="Open channels">☰</button><span id="chn"></span><span class="t" id="cht"></span><button class="ico" id="callBtn" hidden aria-label="Start a voice call" title="Start a voice call">&#x1F4DE;</button></header>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <div class="typing" id="typing"></div>
-    <div class="comp"><div class="cbox"><textarea id="inp" rows="1" autocomplete="off" aria-label="Message"></textarea><span id="ccount" class="ccount" hidden></span><button id="sendBtn" class="sendb" type="button" aria-label="Send message">&#x27A4;</button></div></div>
+    <div class="comp"><div id="attTray" class="atray" hidden></div><div class="cbox"><button id="attBtn" class="attb" type="button" aria-label="Upload files" title="Upload files or GIFs">+</button><input type="file" id="attIn" multiple hidden><textarea id="inp" rows="1" autocomplete="off" aria-label="Message"></textarea><span id="ccount" class="ccount" hidden></span><button id="sendBtn" class="sendb" type="button" aria-label="Send message">&#x27A4;</button></div></div>
   </section>
   <aside class="mem" id="mem"></aside>
 </div>
@@ -32,7 +33,13 @@
 <div class="two"><div><label for="pa">Accent color</label><input type="color" id="pa"></div><div><label for="pbn">Banner color</label><input type="color" id="pbn"></div></div>
 <label for="pstat">Status</label><select id="pstat"><option value="online">Online</option><option value="idle">Away</option><option value="dnd">Do not disturb</option><option value="invisible">Invisible</option></select>
 <div class="two"><div><label for="pe">Status emoji</label><input id="pe" maxlength="4" autocomplete="off"></div><div><label for="pt">Custom status</label><input id="pt" maxlength="100" autocomplete="off"></div></div>
-<div class="row"><button class="btn g" id="plo" style="margin-right:auto">Log out</button><button class="btn g" id="pc">Cancel</button><button class="btn p" id="psv">Save profile</button></div></dialog>
+<div class="pxx">
+<label>Avatar frame</label><div class="pick" id="pfrg"></div><input type="hidden" id="pfr" value="none">
+<label>Nameplate <span class="mute" style="font-weight:400">(shown behind your name in DMs and member lists)</span></label><div class="pick np-pick" id="pnpg"></div><input type="hidden" id="pnp" value="none">
+<label for="pcs2">Card style</label><select id="pcs2"><option value="solid">Solid</option><option value="gradient">Gradient</option><option value="glass">Glass</option></select>
+<label>Links <span class="mute" style="font-weight:400">(up to 5, shown on your profile)</span></label><div id="plinks"></div>
+</div>
+<div class="row prow"><button class="btn g" id="plo" style="margin-right:auto">Log out</button><button class="btn g" id="pc">Reset</button><button class="btn p" id="psv">Save profile</button></div></dialog>
 
 <dialog id="csd"><div class="sh"><h3>Create your server</h3><p>Give it a name and an icon, or start from a Discord template.</p></div>
 <button type="button" class="ip" id="csi" aria-label="Upload server icon">Upload icon</button>
@@ -54,7 +61,7 @@
 <label class="chk"><input type="checkbox" id="srm"> Reduce motion</label>
 <p style="color:var(--mute);font-size:12px;margin:0 0 14px">These settings are saved on this device only.</p>
 <div class="row"><button class="btn g" id="sre" type="button">Reset to defaults</button><button class="btn p" id="sdn" type="button">Done</button></div></dialog>
-<dialog id="ucard"><div class="pv" id="ucv"></div><div class="row" style="padding:0 14px 14px"><button class="btn p" id="ucm" type="button">Message</button><button class="btn g" id="ucfr" type="button">Add friend</button><button class="btn g" id="ucr" type="button">Report user</button><button class="btn g" id="ucx">Close</button></div></dialog>
+<dialog id="ucard"><div class="pv" id="ucv"></div><div class="row" style="padding:0 14px 14px"><button class="btn p" id="ucm" type="button">Message</button><button class="btn g" id="ucfr" type="button">Add friend</button><button class="btn g" id="ucb" type="button">Block</button><button class="btn g" id="ucr" type="button">Report user</button><button class="btn g" id="ucx">Close</button></div></dialog>
 <div id="adm" hidden><div class="admw"><nav id="admnav" aria-label="Staff sections"></nav><main id="admc"></main></div></div>
 
 <div id="rev" hidden><div class="revc" role="alertdialog" aria-labelledby="revh"><div class="revi" aria-hidden="true">&#x1F6E1;&#xFE0F;</div><h1 id="revh">Your account is under review</h1><p class="revm">Someone on Kinetix has reported your account. We are looking through logs to make sure you are safe.</p><div id="revr"></div><p class="mute small">You cannot use Kinetix until the review is finished. This page updates on its own.</p><div class="row" style="margin-top:14px"><button class="btn g" id="revc" type="button">Check again</button><button class="btn p" id="revo" type="button">Log out</button></div></div></div>
