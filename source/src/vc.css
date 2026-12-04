@@ -1,0 +1,91 @@
+/* =================== voice channel view =================== */
+.rail{overflow-x:hidden}
+.livep{display:inline-block;font:800 10px var(--body);letter-spacing:.06em;padding:1px 6px;border-radius:5px;background:#e5484d;color:#fff;vertical-align:middle}
+.livep.big{font-size:12px;padding:3px 9px;border-radius:7px}
+.vcs{cursor:pointer;border-radius:8px;padding:2px 4px;margin:-2px -4px;transition:background .15s}.vcs:hover{background:var(--hover)}
+.main.vcmode #msgs,.main.vcmode .typing,.main.vcmode .comp,.main.vcmode #attTray{display:none!important}
+#vcstage{position:relative;display:flex;flex-direction:column;min-height:0;background:#0f0905;color:#fff}
+.main.vcmode #vcstage{flex:1}
+.main.dmcall #vcstage{flex:none;height:min(46vh,420px);border-bottom:1px solid var(--line)}
+:root[data-theme="light"] #vcstage{background:#1a110b}
+.vgrid{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:10px;padding:16px 16px 92px;align-content:center;justify-content:center;overflow:auto;--cols:1}
+.vgrid>.vt{flex:0 0 calc((100% - (var(--cols) - 1)*10px)/var(--cols));max-width:900px}
+.vgrid[data-n="2"],.vgrid[data-n="3"],.vgrid[data-n="4"]{--cols:2}
+.vgrid[data-n="5"],.vgrid[data-n="6"],.vgrid[data-n="7"],.vgrid[data-n="8"],.vgrid[data-n="9"]{--cols:3}
+.main.dmcall .vgrid{padding:12px 12px 76px;--cols:4}
+.main.dmcall .vgrid>.vt{height:calc(100% - 4px);flex-basis:auto}
+.vt{position:relative;container-type:inline-size;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#24170e;display:grid;place-items:center;cursor:pointer;transition:box-shadow .2s,transform .25s var(--ease);animation:popIn .3s var(--ease);min-width:0}
+.vt:hover{transform:translateY(-1px)}
+.vtb{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--tc,#5a3a28) 55%,#000) 0%,color-mix(in srgb,var(--tc,#5a3a28) 25%,#0d0805) 70%)}
+.vta{position:relative;z-index:1}
+.vta{display:grid;place-items:center}
+.vt .vta .av{width:clamp(40px,24cqw,104px);height:auto;aspect-ratio:1;font-size:clamp(18px,10cqw,40px);margin:0;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:box-shadow .15s}
+.vt.speak{box-shadow:inset 0 0 0 3px #3ccf7a}
+.vt.speak .vta .av{box-shadow:0 0 0 4px #3ccf7a,0 8px 24px rgba(0,0,0,.35)}
+.vtn{position:absolute;left:10px;bottom:10px;z-index:2;display:flex;gap:6px;align-items:center;max-width:calc(100% - 20px);padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);font-size:13px}
+.vtn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vti:empty{display:none}
+/* stream tiles */
+.vt.scr{background:#000}
+.vtv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .3s}
+.vt.gotpic .vtv{opacity:1}
+.vtph{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:10px}
+.vt.gotpic .vtph{display:none}
+.vtph small{color:rgba(255,255,255,.7)}
+.vtpb{display:flex;flex-direction:column;align-items:center;gap:6px}
+.vtst{position:absolute;right:10px;top:10px;z-index:2;font:600 11px var(--body);padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff}
+.vtst:empty{display:none}
+.vtc{position:absolute;right:10px;bottom:10px;z-index:3;display:none;gap:6px;align-items:center;padding:4px 6px;border-radius:10px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.vt.watching .vtc,.vt.mine .vtc{display:flex}
+.vt.mine .vvol,.vt.mine [data-vfull]{display:none}
+.vtc button{color:#fff;font-weight:700;font-size:13px;padding:4px 8px;border-radius:7px}.vtc button:hover{background:rgba(255,255,255,.15)}
+.vtc .vstopb{background:#e5484d}.vtc .vstopb:hover{background:#c93b40}
+.vvol{width:80px;accent-color:var(--acc)}
+.vt:fullscreen{border-radius:0}
+/* spotlight: the focused tile is big, the rest sit centred in a row underneath */
+.vgrid.spot{align-content:flex-start}
+.vgrid.spot>.vt{flex:0 0 160px;order:2}
+.vgrid.spot>.vt.focus{flex:0 0 100%;max-width:none;order:1;aspect-ratio:auto;height:calc(100% - 100px);min-height:200px}
+.vgrid.spot>.vt:not(.focus) .vtn{font-size:11px;padding:2px 6px;left:6px;bottom:6px}
+.vgrid.spot>.vt:not(.focus) .vtc,.vgrid.spot>.vt:not(.focus) .vtst,.vgrid.spot>.vt:not(.focus) .vtph small,.vgrid.spot>.vt:not(.focus) .vtph .livep{display:none}
+/* controls */
+.vctl{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;pointer-events:none;z-index:5}
+.main.dmcall .vctl{bottom:10px}
+.vcp2{pointer-events:auto;display:flex;gap:8px;padding:8px;border-radius:18px;background:rgba(20,12,7,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:rise .3s var(--ease)}
+.vcp2 button{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font-size:20px;display:grid;place-items:center;transition:background .15s,transform .15s var(--spring)}
+.vcp2 button:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.vcp2 button.off{background:#e5484d}
+.vcp2 button.live{background:#3ccf7a}
+.vcp2 button.leave{background:#e5484d;width:64px}.vcp2 button.leave:hover{background:#c93b40}
+.main.dmcall .vcp2 button{width:40px;height:40px;font-size:17px}
+/* join card */
+.vjoin{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none}
+.vjc{pointer-events:auto;text-align:center;padding:30px 36px;border-radius:22px;background:rgba(36,23,14,.85);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px);animation:winIn .35s var(--ease)}
+.vjc h2{font:800 24px var(--disp);margin:8px 0 4px}.vjc p{margin:0 0 16px;color:rgba(255,255,255,.7)}
+.vji{font-size:46px;animation:floaty 3s ease-in-out infinite}
+.vjb{font-size:16px;padding:12px 26px}
+.vgrid:not([hidden])~.vjoin{place-items:end center;padding-bottom:18px}
+.vgrid:not([hidden])~.vjoin .vjc{display:flex;align-items:center;gap:16px;padding:12px 14px 12px 20px;text-align:left;border-radius:18px}
+.vgrid:not([hidden])~.vjoin .vji{font-size:28px;animation:none}
+.vgrid:not([hidden])~.vjoin h2{font-size:17px;margin:0}
+.vgrid:not([hidden])~.vjoin p{margin:0;font-size:13px}
+.vgrid:not([hidden])~.vjoin .vjb{font-size:15px;padding:10px 20px}
+/* share menu */
+#shpop{position:fixed;z-index:40;width:290px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.35);animation:popIn .18s var(--ease);display:flex;flex-direction:column;gap:6px}
+#shpop>b{font-size:14px;margin:0 4px 4px}
+#shpop [data-q]{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:9px 12px;border-radius:10px;border:2px solid transparent;transition:background .15s,border-color .15s}
+#shpop [data-q]:hover{background:var(--hover)}#shpop [data-q].on{border-color:var(--acc)}
+#shpop [data-q] span{font-weight:800}#shpop [data-q] small{color:var(--mute)}
+#shpop .chk2{margin:6px 4px 0;font-size:13px}#shpop p{margin:0 4px}
+.clipv{width:100%;max-height:260px;border-radius:10px;background:#000;margin-bottom:6px}
+body.mobile .vgrid{padding:10px 10px 84px;--cols:1!important}
+body.mobile .vgrid.spot>.vt:not(.focus){flex-basis:110px}
+body.mobile .vgrid[data-n="3"],body.mobile .vgrid[data-n="4"],body.mobile .vgrid[data-n="5"],body.mobile .vgrid[data-n="6"]{--cols:2!important}
+@media (max-width:700px){.vgrid{--cols:2!important}.vgrid[data-n="1"]{--cols:1!important}}
+body.vcfull .mem{display:none!important}
+@media (min-width:901px){body.vcfull #app{grid-template-columns:72px 240px 1fr}}
+.vct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vcw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcb{display:flex;gap:4px;flex:none}
+.vcb button{width:30px;height:30px}
+.vcb .leave{width:auto;padding:0 10px}

@@ -128,7 +128,7 @@ async function loadMembers(){
  S.members=data||[];await Promise.all([ensureP(S.members.map(m=>m.user_id)),loadRoles(sid)]);if(S.sel.s!==sid)return;renderMem();renderMsgs(true);
 }
 async function openChan(sid,cid){
- S.home=false;S.dmSel=null;document.body.classList.remove('home');
+ S.home=false;S.dmSel=null;S.vcv=null;document.body.classList.remove('home');
  S.sel={s:sid,c:cid||null};if(cid)S.unread[cid]=0;S.msgs=[];S.members=[];S.loading=!!cid;S.jump=true;
  ensureVcCh(sid);pruneVcChs(sid);
  const chg=S.lastSid!==sid;S.lastSid=sid;
@@ -177,7 +177,7 @@ function renderSide(){
  if(!s){$('side').innerHTML=`<h2>Kinetix</h2><div class="chs"><p style="padding:8px;color:var(--mute)">No servers yet. Create one or join with an invite code.</p></div>${meBar()}`;return}
  const oldSc=$('side').querySelector('.chs'),keepTop=oldSc?oldSc.scrollTop:0;
  const chs=S.chans[s.id]||[],cats=(S.cats&&S.cats[s.id])||[],col=S.col||{};
- const chBtn=c=>{if(c.kind==='voice')return vcBtn(c);const u=S.unread[c.id]||0;return `<button class="ch ${c.id===S.sel.c?'on':''} ${u?'unread':''}" data-c="${c.id}"><span aria-hidden="true">${c.kind==='announcement'?'\ud83d\udce2':'#'}</span>${esc(c.name)}${u?`<span class="n">${u}</span>`:''}</button>`};
+ const chBtn=c=>{if(c.kind==='voice')return vcBtn(c);const u=S.unread[c.id]||0;return `<button class="ch ${c.id===S.sel.c&&!S.vcv?'on':''} ${u?'unread':''}" data-c="${c.id}"><span aria-hidden="true">${c.kind==='announcement'?'\ud83d\udce2':'#'}</span>${esc(c.name)}${u?`<span class="n">${u}</span>`:''}</button>`};
  const loose=chs.filter(c=>!cats.some(k=>k.id===c.category_id));
  let list='';
  const canMng=s.owner_id===S.me.id||!!(S.perm&&S.perm[s.id]);
@@ -209,6 +209,7 @@ function renderMem(){
 }
 function renderMsgs(keep){
  $('callBtn').hidden=!(S.home&&S.dmSel);
+ if(vcRoute())return;
  if(S.home){S.dmSel?renderDM(keep):renderHomeMain();return}
  const c=curChan(),el=$('msgs');
  if(!c){
@@ -361,10 +362,11 @@ $('rail').onclick=e=>{
 };
 $('side').onclick=e=>{
  if(e.target.closest('#stBtn'))return openStatusMenu();
+ if(e.target.closest('.vcs')&&VC.room)return openCurrentVC();
  const vu=e.target.closest('.vcp [data-u]');if(vu)return showCard(vu.dataset.u);
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='vcm')return toggleMute();if(b.id==='vcc')return makeClip('button');if(b.id==='vcd')return toggleDeaf();if(b.id==='vcl')return leaveCall();
- if(b.dataset.vc){const c=(S.chans[S.sel.s]||[]).find(x=>x.id===b.dataset.vc);if(c)joinVC(c);return}
+ if(b.dataset.vc){const c=(S.chans[S.sel.s]||[]).find(x=>x.id===b.dataset.vc);if(c)openVC(c);return}
  if(S.home){if(b.dataset.dm)openDM(b.dataset.dm);else if(b.id==='frTab'){S.dmSel=null;if(S.ftab==='find')S.ftab='online';renderAll();swapAnim()}else if(b.id==='frFind'){S.dmSel=null;S.ftab='find';renderAll();swapAnim()}else if(b.id==='gear')openSettings();else if(b.id==='inboxBtn')openInbox();else if(b.dataset.pin)togglePin(b.dataset.pin);return}
  if(b.dataset.c)openChan(S.sel.s,b.dataset.c);
  else if(b.id==='gear')openSettings();
@@ -886,33 +888,6 @@ function pruneVcChs(keep){
   sb.removeChannel(VCH[k]);delete VCH[k];delete VCR[k];(S.chans[k]||[]).forEach(c=>{delete OCC[c.id]});
  });
 }
-function syncOcc(sid){
- const ch=VCH[sid];if(!ch)return;
- (S.chans[sid]||[]).forEach(c=>{delete OCC[c.id]});
- Object.entries(ch.presenceState()).forEach(([k,arr])=>arr.forEach(m=>{
-  if(!m.room)return;const u=m.uid||k,l=OCC[m.room]=OCC[m.room]||[];
-  if(!l.some(x=>x.uid===u))l.push({uid:u,muted:!!m.muted,deaf:!!m.deaf,clips:!!m.clips});
- }));
- ensureP(Object.values(OCC).flat().map(m=>m.uid)).then(()=>{if(S.me)renderSide()});
- if(VC.room&&VC.room.sid===sid){
-  const here=(OCC[VC.room.id]||[]).map(m=>m.uid);here.forEach(u=>VC.seen.add(u));
-  Object.keys(VC.pcs).forEach(u=>{if(VC.seen.has(u)&&!here.includes(u))dropPeer(u)});
- }
-}
-function trackVC(){
- const r=VC.room;if(!r||r.kind!=='vc')return;
- const ch=VCH[r.sid];if(ch&&VCR[r.sid])ch.track({uid:S.me.id,room:r.id,muted:VC.muted,deaf:VC.deaf,clips:clipsOn()});
-}
-function vcBtn(c){
- const here=VC.room&&VC.room.id===c.id,occ=OCC[c.id]||[];
- return `<button class="ch vc ${here?'on':''}" data-vc="${c.id}" title="Join voice channel"><span aria-hidden="true">\ud83d\udd0a</span>${esc(c.name)}${occ.length?`<span class="n vn">${occ.length}</span>`:''}</button>`+
- (occ.length?`<div class="vcp">${occ.map(m=>{const q=P[m.uid]||{};return `<div class="vcu" data-u="${esc(m.uid)}"><span data-vu="${esc(m.uid)}" class="vav ${VC.speak[m.uid]?'speak':''}">${av(q,'s')}</span><span class="vun">${esc(nm(q))}</span>${m.clips?'<span title="Clips are on for this person">\ud83c\udfac</span>':''}${m.deaf?'<span title="Deafened">\ud83d\ude49</span>':m.muted?'<span title="Muted">\ud83d\udd07</span>':''}</div>`}).join('')}</div>`:'');
-}
-function vcBar(){
- const r=VC.room;if(!r)return '';
- const t=r.kind==='vc'?'Voice connected':r.ringing?'Ringing\u2026':'In call',w=r.kind==='vc'?'#'+esc(r.name):(r.ringing?'Calling ':'With ')+esc(r.name);
- return `<div class="vcbar"><div class="vcs"><div class="vct"><span class="vcd"></span>${t}</div><div class="mute small vcw">${w}</div></div><div class="vcb"><button id="vcm" class="${VC.muted?'off':''}" title="${VC.muted?'Unmute':'Mute'}" aria-label="${VC.muted?'Unmute':'Mute'}">${VC.muted?'\ud83d\udd07':'\ud83c\udf99\ufe0f'}</button><button id="vcd" class="${VC.deaf?'off':''}" title="${VC.deaf?'Undeafen':'Deafen'}" aria-label="${VC.deaf?'Undeafen':'Deafen'}">${VC.deaf?'\ud83d\ude49':'\ud83c\udfa7'}</button>${clipsOn()?'<button id="vcc" title="Clip it! (Ctrl+Shift+C)" aria-label="Clip the last seconds">\ud83c\udfac</button>':''}<button id="vcl" class="leave" title="Leave" aria-label="Leave">Leave</button></div></div>`;
-}
 function outCh(uid){
  if(!OUT[uid])OUT[uid]=new Promise(res=>{
   const ch=sb.channel('user:'+uid,{config:{private:true}});
@@ -938,53 +913,7 @@ async function startMedia(room){
  Object.assign(VC,{room,pcs:{},ice:{},aud:{},an:{},speak:{},seen:new Set(),muted:false,deaf:false,wasMuted:false});
  watch(S.me.id,VC.local);clipStart(VC.local);renderSide();return true;
 }
-function getPC(uid){
- if(VC.pcs[uid])return VC.pcs[uid];
- const pc=new RTCPeerConnection(ICE);VC.pcs[uid]=pc;
- VC.local.getTracks().forEach(t=>pc.addTrack(t,VC.local));
- pc.onicecandidate=e=>{if(e.candidate&&VC.room)sendTo(uid,'sig',{room:VC.room.id,from:S.me.id,type:'cand',data:e.candidate.toJSON()})};
- pc.ontrack=e=>attachAudio(uid,e.streams[0]);
- pc.onconnectionstatechange=()=>{
-  const st=pc.connectionState;
-  if(st==='connected'&&VC.room){VC.room.connected=true;VC.room.ringing=false;stopRing();clearTimeout(VC.ringT);renderSide()}
-  else if(st==='failed'||st==='closed')dropPeer(uid);
-  else if(st==='disconnected')setTimeout(()=>{if(VC.pcs[uid]===pc&&pc.connectionState==='disconnected')dropPeer(uid)},8000);
- };
- return pc;
-}
-async function makeOffer(uid){
- if(!VC.room)return;
- const pc=getPC(uid);
- try{const off=await pc.createOffer();await pc.setLocalDescription(off);sendTo(uid,'sig',{room:VC.room.id,from:S.me.id,type:'offer',data:pc.localDescription})}catch(e){}
-}
 async function flushIce(u){const pc=VC.pcs[u],q=VC.ice[u]||[];VC.ice[u]=[];for(const c of q){try{await pc.addIceCandidate(c)}catch(e){}}}
-async function onSig(m){
- if(!VC.room||!m||m.room!==VC.room.id)return;
- const from=m.from;
- try{
-  if(m.type==='bye'){dropPeer(from);return}
-  if(m.type==='offer'){
-   if(VC.room.kind==='dm'&&VC.room.ringing){VC.room.ringing=false;stopRing();clearTimeout(VC.ringT)}
-   let pc=VC.pcs[from];
-   if(pc&&pc.signalingState==='have-local-offer'){if(S.me.id<from)return;await pc.setLocalDescription({type:'rollback'})}
-   pc=getPC(from);
-   await pc.setRemoteDescription(m.data);await flushIce(from);
-   const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
-   sendTo(from,'sig',{room:VC.room.id,from:S.me.id,type:'answer',data:pc.localDescription});
-  }else if(m.type==='answer'){
-   const pc=VC.pcs[from];if(pc&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(m.data);await flushIce(from)}
-  }else if(m.type==='cand'){
-   const pc=VC.pcs[from];
-   if(!pc||!pc.remoteDescription){(VC.ice[from]=VC.ice[from]||[]).push(m.data);return}
-   try{await pc.addIceCandidate(m.data)}catch(e){}
-  }
- }catch(e){}
-}
-function attachAudio(uid,stream){
- let a=VC.aud[uid];if(!a){a=new Audio();a.autoplay=true;a.playsInline=true;VC.aud[uid]=a}
- a.srcObject=stream;a.muted=VC.deaf;a.play().catch(()=>{});
- watch(uid,stream);clipAdd(uid,stream);
-}
 function watch(uid,stream){
  try{
   VC.ctx=VC.ctx||new (window.AudioContext||window.webkitAudioContext)();
@@ -1000,46 +929,6 @@ function tickSpeak(){
   const on=Math.sqrt(sum/o.buf.length)>6&&!(uid===S.me.id&&VC.muted);
   if(VC.speak[uid]!==on){VC.speak[uid]=on;document.querySelectorAll(`[data-vu="${uid}"]`).forEach(e=>e.classList.toggle('speak',on))}
  }
-}
-function dropPeer(uid){
- const pc=VC.pcs[uid];if(pc){pc.onconnectionstatechange=null;try{pc.close()}catch(e){}}
- delete VC.pcs[uid];delete VC.ice[uid];
- if(VC.aud[uid]){VC.aud[uid].srcObject=null;delete VC.aud[uid]}
- delete VC.an[uid];delete VC.speak[uid];clipRemove(uid);
- if(VC.room&&VC.room.kind==='dm'&&VC.room.connected&&!Object.keys(VC.pcs).length){leaveCall();toast('Call ended.')}
- else if(S.me)renderSide();
-}
-async function joinVC(c){
- if(VC.room&&VC.room.id===c.id)return;
- if((OCC[c.id]||[]).length>=8)return toast('This voice channel is full (8 people).');
- if(VC.room)leaveCall();
- if(!(await startMedia({id:c.id,kind:'vc',sid:c.server_id,name:c.name})))return;
- ensureVcCh(c.server_id);
- (OCC[c.id]||[]).map(m=>m.uid).filter(u=>u!==S.me.id).forEach(u=>{VC.seen.add(u);makeOffer(u)});
- if(VCR[c.server_id])trackVC();
-}
-function leaveCall(){
- const r=VC.room;if(!r)return;
- r.connected=false;
- const peers=Object.keys(VC.pcs);
- peers.forEach(u=>sendTo(u,'sig',{room:r.id,from:S.me.id,type:'bye'}));
- if(r.kind==='dm'&&r.ringing)sendTo(r.peer,'cancel',{cid:r.id});
- peers.forEach(u=>dropPeer(u));
- if(VC.local)VC.local.getTracks().forEach(t=>t.stop());
- clearInterval(VC.tick);clearTimeout(VC.ringT);stopRing();clipStop();
- Object.assign(VC,{room:null,local:null,pcs:{},ice:{},aud:{},an:{},speak:{},tick:null,muted:false,deaf:false});
- if(r.kind==='vc'&&VCH[r.sid])VCH[r.sid].untrack();
- setTimeout(closeOut,1500);
- pruneVcChs(S.sel.s);
- if(S.me)renderSide();
-}
-function applyMute(){if(VC.local)VC.local.getAudioTracks().forEach(t=>{t.enabled=!VC.muted});trackVC();renderSide()}
-function toggleMute(){if(!VC.room)return;if(VC.deaf)return toggleDeaf();VC.muted=!VC.muted;applyMute()}
-function toggleDeaf(){
- if(!VC.room)return;
- VC.deaf=!VC.deaf;
- if(VC.deaf){VC.wasMuted=VC.muted;VC.muted=true}else VC.muted=VC.wasMuted;
- Object.values(VC.aud).forEach(a=>{a.muted=VC.deaf});applyMute();
 }
 function vcTeardown(){
  leaveCall();

@@ -72,9 +72,9 @@ textarea,select{font:inherit;color:inherit}
 .srv.on::before{height:38px;opacity:1;top:50%;left:-12px}
 .anb.on{animation:pop .4s var(--spring)}
 #addS{transition:transform .3s var(--spring),background .2s,color .2s,border-radius .25s}
-#addS:hover{transform:rotate(90deg)}
-#modsBtn:hover{transform:rotate(-12deg) scale(1.05)}
-#theme:hover{transform:rotate(180deg)}
+#addS:hover{transform:translateY(-2px)}
+
+
 .rail>.srv.new{animation:pop .35s var(--spring) both;animation-delay:calc(var(--n,0)*30ms)}
 .logo:hover{transform:translateY(-2px) rotate(-4deg)}
 

@@ -156,23 +156,32 @@ async function paneVoice(d){
  <label class="chk2"><input type="checkbox" id="vcl1"><span>Turn on clips</span></label>
  <label class="chk2"><input type="checkbox" id="vcl2" ${sr?'':'disabled'}><span>Listen for "Clip it!" ${sr?'(uses your browser\'s speech recognition; in Chrome this is sent to Google to turn speech into text)':'(not supported in this browser; use the button or shortcut)'}</span></label>
  <label class="chk2"><input type="checkbox" id="vcl3"><span>Play a sound when a clip is saved</span></label>
+ <label class="chk2"><input type="checkbox" id="vcl4"><span>Include the stream picture when you clip while watching or sharing a stream (uses a bit more computer power)</span></label>
+ <label class="chk2"><input type="checkbox" id="vcl5"><span>Let other people clip my voice</span></label>
  <label>Clip length</label><div class="seg" id="vcll"><button type="button" data-v="15">15 s</button><button type="button" data-v="30">30 s</button><button type="button" data-v="60">60 s</button></div></div>
- <div class="swcard"><h3>My clips (${clips.length})</h3><div id="vcli">${clips.map(c=>`<div class="clip"><div class="cliph"><b>🎬 ${esc(c.room||'Voice')}</b><span class="mute small">${fdt(c.at)} · ${Math.round(c.secs)} s · ${fmtSize(c.size)}</span></div><audio controls preload="none" data-clip="${c.id}"></audio><div class="row" style="justify-content:flex-start"><button class="btn g bd" data-cdl="${c.id}" type="button">Download</button><button class="btn g bd" data-csh="${c.id}" type="button">Share in chat</button><button class="btn g dng" data-cdel="${c.id}" type="button">Delete</button></div></div>`).join('')||'<p class="mute">No clips yet. Join a voice channel and say "Clip it!".</p>'}</div></div>`;
+ <div class="swcard"><h3>\ud83d\udda5\ufe0f Screen sharing</h3><p class="mute small">Up to 720p at 60 fps. Your upload is only used while someone watches, and it is shared between viewers.</p><label>Your upload speed</label><div class="seg" id="vcup"><button type="button" data-v="low">Slow (4 Mbps)</button><button type="button" data-v="normal">Normal (8 Mbps)</button><button type="button" data-v="high">Fast (15 Mbps)</button></div><label class="chk2"><input type="checkbox" id="vcl6"><span>Share sound with my screen</span></label></div>
+ <div class="swcard"><h3>My clips (${clips.length})</h3><div id="vcli">${clips.map(c=>`<div class="clip"><div class="cliph"><b>🎬 ${esc(c.room||'Voice')}</b><span class="mute small">${fdt(c.at)} · ${Math.round(c.secs)} s · ${fmtSize(c.size)}</span></div>${c.kind==='video'?`<video controls preload="metadata" data-clip="${c.id}" class="clipv"></video>`:`<audio controls preload="none" data-clip="${c.id}"></audio>`}<div class="row" style="justify-content:flex-start"><button class="btn g bd" data-cdl="${c.id}" type="button">Download</button><button class="btn g bd" data-csh="${c.id}" type="button">Share in chat</button><a class="btn p" href="clips#post=${c.id}" target="_blank" rel="noopener">Post to Kinetix Clips</a><button class="btn g dng" data-cdel="${c.id}" type="button">Delete</button></div></div>`).join('')||'<p class="mute">No clips yet. Join a voice channel and say "Clip it!".</p>'}</div></div>`;
  $('vcl1').checked=getSet('clips',true);$('vcl2').checked=sr&&getSet('clipVoice',true);$('vcl3').checked=getSet('clipSound',true);
  const len=String(getSet('clipLen',30));[...$('vcll').children].forEach(b=>b.classList.toggle('on',b.dataset.v===len));
  $('vcl1').onchange=e=>{setSet('clips',e.target.checked);if(VC.room){if(e.target.checked)clipStart(VC.local);else clipStop();trackVC();renderSide()}};
  $('vcl2').onchange=e=>{setSet('clipVoice',e.target.checked);if(CLIP.ctx){stopTrigger();if(e.target.checked)startTrigger()}};
  $('vcl3').onchange=e=>setSet('clipSound',e.target.checked);
+ $('vcl4').checked=getSet('clipStream',true);$('vcl5').checked=getSet('clipMe',true);$('vcl6').checked=getSet('shareAudio',true);
+ $('vcl4').onchange=e=>{setSet('clipStream',e.target.checked);if(!e.target.checked)clipStreamStop();else clipStreamStart()};
+ $('vcl5').onchange=e=>{setSet('clipMe',e.target.checked);trackVC();sendHelloAll()};
+ $('vcl6').onchange=e=>setSet('shareAudio',e.target.checked);
+ const up=getSet('upload','normal');[...$('vcup').children].forEach(b=>b.classList.toggle('on',b.dataset.v===up));
+ $('vcup').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;setSet('upload',b.dataset.v);[...$('vcup').children].forEach(x=>x.classList.toggle('on',x===b));if(S.share)tuneShare()};
  $('vcll').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;setSet('clipLen',+b.dataset.v);[...$('vcll').children].forEach(x=>x.classList.toggle('on',x===b))};
- d.querySelectorAll('audio[data-clip]').forEach(async a=>{const c=await clipGet(+a.dataset.clip);if(c)a.src=URL.createObjectURL(c.blob)});
+ d.querySelectorAll('audio[data-clip],video[data-clip]').forEach(async a=>{const c=await clipGet(+a.dataset.clip);if(c)a.src=URL.createObjectURL(c.blob)});
  $('vcli').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.cdl){const c=await clipGet(+b.dataset.cdl);if(!c)return;const a=document.createElement('a');a.href=URL.createObjectURL(c.blob);a.download='kinetix-clip-'+new Date(c.at).toISOString().slice(0,19).replace(/[:T]/g,'-')+'.wav';a.click()}
+  if(b.dataset.cdl){const c=await clipGet(+b.dataset.cdl);if(!c)return;const a=document.createElement('a');a.href=URL.createObjectURL(c.blob);a.download='kinetix-clip-'+new Date(c.at).toISOString().slice(0,19).replace(/[:T]/g,'-')+(c.kind==='video'?'.webm':'.wav');a.click()}
   else if(b.dataset.cdel){if(!confirm('Delete this clip?'))return;await clipDel(+b.dataset.cdel);paneVoice(d)}
   else if(b.dataset.csh){
    if(!(S.home?S.dmSel:curChan()))return toast('Open a channel or DM first, then share the clip.');
    const c=await clipGet(+b.dataset.csh);if(!c)return;
-   closeSettings();addFiles([new File([c.blob],'clip-'+Math.round(c.secs)+'s.wav',{type:'audio/wav'})]);
+   closeSettings();addFiles([c.kind==='video'?new File([c.blob],'clip-'+Math.round(c.secs)+'s.webm',{type:'video/webm'}):new File([c.blob],'clip-'+Math.round(c.secs)+'s.wav',{type:'audio/wav'})]);
    if(!$('inp').value.trim())$('inp').value='🎬 Clip from '+(c.room||'voice');growInp();$('inp').focus();toast('Clip attached. Press Enter to send.');
   }
  };
@@ -513,7 +522,7 @@ function clipStart(stream){
 }
 function clipAdd(uid,stream){if(!CLIP.ctx||!stream||CLIP.srcs[uid])return;try{const s=CLIP.ctx.createMediaStreamSource(stream);s.connect(CLIP.mix);CLIP.srcs[uid]=s}catch(e){}}
 function clipRemove(uid){const s=CLIP.srcs[uid];if(s){try{s.disconnect()}catch(e){}delete CLIP.srcs[uid]}}
-function clipStop(){stopTrigger();Object.keys(CLIP.srcs).forEach(clipRemove);if(CLIP.ctx){try{CLIP.ctx.close()}catch(e){}}Object.assign(CLIP,{ctx:null,proc:null,mix:null,buf:null,pos:0,filled:0})}
+function clipStop(){stopTrigger();Object.keys(CLIP.srcs).forEach(clipRemove);if(CLIP.ctx){try{CLIP.ctx.close()}catch(e){}}Object.assign(CLIP,{ctx:null,proc:null,mix:null,dest:null,buf:null,pos:0,filled:0})}
 function startTrigger(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||!getSet('clipVoice',true)||CLIP.rec)return;
  try{const r=new SR();r.continuous=true;r.interimResults=true;r.lang='en-US';
