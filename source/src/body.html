@@ -1,3 +1,4 @@
+<div id="boot" role="status" aria-live="polite" aria-label="Loading Kinetix"><div class="bootc"><div class="logo bootlogo" aria-hidden="true">K</div><div class="bootw">Kinetix</div><div class="bootbar" aria-hidden="true"><i></i></div><p class="boott" id="boott">Loading…</p><div class="bootretry" id="bootretry" hidden><button type="button" class="btn p" onclick="location.reload()">Try again</button></div></div></div>
 <div id="auth" hidden><div class="ac"><div class="logo">K</div><h1>Kinetix</h1><p id="asub">Welcome back.</p>
 <div class="tabs"><button id="tl" class="on">Log in</button><button id="ts">Sign up</button></div>
 <div id="fe" hidden><label for="ae">Email</label><input id="ae" type="email" autocomplete="email"></div>
@@ -12,14 +13,14 @@
   <nav class="rail" id="rail" aria-label="Servers"></nav>
   <aside class="side" id="side"></aside>
   <section class="main">
-    <header class="top"><button class="ico menu" id="menu" aria-label="Open channels">☰</button><span id="chn"></span><span class="t" id="cht"></span><button class="ico" id="callBtn" hidden aria-label="Start a voice call" title="Start a voice call">&#x1F4DE;</button></header>
+    <header class="top"><button class="ico menu" id="menu" aria-label="Open channels">☰</button><span id="chn"></span><span class="t" id="cht"></span><button class="ico" id="vchatBtn" hidden aria-label="Show chat" title="Show chat">💬</button><button class="ico" id="callBtn" hidden aria-label="Start a voice call" title="Start a voice call">&#x1F4DE;</button></header>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <div class="typing" id="typing"></div>
     <div class="comp"><div id="attTray" class="atray" hidden></div><div class="cbox"><button id="attBtn" class="attb" type="button" aria-label="Upload files" title="Upload files or GIFs">+</button><input type="file" id="attIn" multiple hidden><textarea id="inp" rows="1" autocomplete="off" aria-label="Message"></textarea><span id="ccount" class="ccount" hidden></span><button id="sendBtn" class="sendb" type="button" aria-label="Send message">&#x27A4;</button></div></div>
   </section>
   <aside class="mem" id="mem"></aside>
 </div>
-<dialog id="dlg"><h3 id="dt"></h3><div class="seg" id="dkind" hidden><button type="button" data-v="text"># Text</button><button type="button" data-v="voice">🔊 Voice</button></div><input id="di" maxlength="24" autocomplete="off"><div class="row"><button class="btn g" id="dc">Cancel</button><button class="btn p" id="dok">Create</button></div></dialog>
+<dialog id="dlg"><h3 id="dt"></h3><div class="seg" id="dkind" hidden><button type="button" data-v="text"># Text</button><button type="button" data-v="voice">🔊 Voice</button></div><input id="di" maxlength="24" autocomplete="off"><label class="chk2" id="dvchat" hidden><input type="checkbox" id="dvchatc" checked><span>Text chat in this voice channel</span></label><div class="row"><button class="btn g" id="dc">Cancel</button><button class="btn p" id="dok">Create</button></div></dialog>
 <dialog id="pdlg"><h3>Your profile</h3>
 <div class="pv" id="pv"></div>
 <label>Badges</label><div class="bgrid" id="bgrid"></div><p class="phint" id="bgh"></p>

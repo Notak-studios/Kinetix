@@ -986,6 +986,173 @@ body.vcfull .mem{display:none!important}
 .vcb button{width:30px;height:30px}
 .vcb .leave{width:auto;padding:0 10px}
 
+/* =================== Kinetix 4 =================== */
+/* sidebar: Home entry, invite, rules tip */
+.chs .shbtn{font-weight:700}
+.chs .shbtn span{font-size:15px}
+.shinv{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 4px);margin:4px 2px 6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:700;font-size:14px;transition:background .15s,transform .15s var(--spring,ease)}
+.shinv:hover{background:color-mix(in srgb,var(--acc) 22%,transparent);transform:translateY(-1px)}
+.shtip{display:flex;align-items:center;gap:4px;margin:0 2px 8px;padding:4px 4px 4px 2px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.shtipb{flex:1;text-align:left;font-weight:600;font-size:13px;padding:6px 8px;border-radius:8px}.shtipb:hover{background:var(--hover)}
+.shtipx{width:26px;height:26px;border-radius:7px;color:var(--mute)}.shtipx:hover{background:var(--hover);color:var(--text)}
+
+/* server Home page */
+.main.shmode #msgs,.main.shmode .typing,.main.shmode .comp,.main.shmode #attTray{display:none!important}
+.shome{flex:1;min-height:0;overflow:auto;position:relative}
+.shw{position:relative;padding:0 24px 40px;max-width:980px;margin:0 auto}
+.shban{position:absolute;left:-200px;right:-200px;top:0;height:230px;background:radial-gradient(circle at 20% 30%,color-mix(in srgb,var(--sbc) 85%,#fff) 0 8%,transparent 30%),radial-gradient(circle at 80% 10%,color-mix(in srgb,var(--sac) 90%,#000) 0 10%,transparent 35%),linear-gradient(135deg,var(--sbc),color-mix(in srgb,var(--sac) 70%,#000));-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent);z-index:0}
+.shban.img{background-size:cover;background-position:center}
+.shhead{position:relative;z-index:1;text-align:center;padding-top:120px}
+.shicon{width:104px;height:104px;margin:0 auto 12px;border-radius:28px;background:var(--sac) center/cover no-repeat;border:5px solid var(--main);box-shadow:0 10px 30px rgba(0,0,0,.25);display:grid;place-items:center;font:800 38px var(--disp);color:#fff}
+.shhead h1{font:800 clamp(28px,4.2vw,44px)/1.05 var(--disp);letter-spacing:-.02em;text-transform:uppercase;margin:0 0 6px;overflow-wrap:anywhere}
+.shdesc{margin:0 auto 8px;max-width:640px;color:var(--mute);font-size:16px}
+.shstats{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-bottom:12px}
+.shstats b{color:var(--text)}
+.dotg,.dotv{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3ccf7a;margin-right:6px;vertical-align:1px}
+.dotv{background:var(--acc)}
+.dotg.pulse{animation:shpulse 1.6s ease-in-out infinite}
+@keyframes shpulse{50%{box-shadow:0 0 0 6px rgba(60,207,122,.18)}}
+.shwel{max-width:620px;margin:0 auto 14px;font-size:15px}
+.shbtns{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px 0 26px}
+.shbtns .btn{padding:10px 18px;font-size:15px}
+.shcard{position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 auto 14px;max-width:760px}
+.shcard h4{margin:0 0 12px;font:800 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--acc);display:flex;align-items:center}
+.shabout{font-size:15px;overflow-wrap:anywhere}
+.shgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.shgrid.two{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.shch{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;background:var(--main);border:1px solid transparent;transition:border-color .15s,transform .2s var(--ease,ease),background .15s;min-width:0}
+.shch:hover{border-color:color-mix(in srgb,var(--acc) 45%,transparent);transform:translateY(-2px)}
+.shci{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:800;font-size:16px}
+.shct{flex:1;min-width:0;display:flex;flex-direction:column}
+.shct b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shct small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shct small.ok{color:#2fb46a;font-weight:700}
+.sharr{color:var(--mute);font-size:20px;line-height:1}
+.shch .n{background:var(--acc);color:var(--acc-t);font-size:11px;font-weight:800;border-radius:9px;padding:1px 7px}
+.shav{display:flex;flex:none}
+.shav .av{width:28px;height:28px;font-size:11px;border:2px solid var(--main);margin-left:-8px}
+.shav .av:first-child{margin-left:0}
+.shmore{margin-left:4px;font-size:12px;color:var(--mute);align-self:center}
+.shroles{display:flex;flex-wrap:wrap;gap:8px}
+.shrole{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--rc) 55%,var(--line));font-weight:700;font-size:14px;transition:background .15s,transform .2s var(--spring,ease)}
+.shrole:hover{transform:translateY(-2px)}
+.shrole.on{background:color-mix(in srgb,var(--rc) 22%,transparent);border-color:var(--rc)}
+.shrole .rdot,.rli .rdot{width:11px;height:11px;border-radius:50%;background:var(--rc,#99a3c7);flex:none}
+.shw.anim .shhead>*{animation:rise .45s var(--ease,ease) both}
+.shw.anim .shhead>*:nth-child(2){animation-delay:.04s}.shw.anim .shhead>*:nth-child(3){animation-delay:.08s}.shw.anim .shhead>*:nth-child(4){animation-delay:.12s}.shw.anim .shhead>*:nth-child(n+5){animation-delay:.16s}
+.shw.anim .shcard{animation:rise .5s var(--ease,ease) both;animation-delay:.2s}
+.shw.anim .shcard+.shcard{animation-delay:.26s}.shw.anim .shcard+.shcard+.shcard{animation-delay:.32s}
+@media (max-width:700px){.shw{padding:0 12px 30px}.shhead{padding-top:90px}.shicon{width:84px;height:84px;border-radius:22px;font-size:30px}.shgrid,.shgrid.two{grid-template-columns:1fr}}
+
+/* chat next to the voice stage */
+#vchatBtn.on{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+#vchatBtn{position:relative}
+#vchatBtn.has::after{content:attr(data-n);position:absolute;top:-2px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#e5484d;color:#fff;font:800 10px/16px var(--body)}
+.main.vcmode.vchat{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-rows:auto minmax(0,1fr) auto auto}
+.main.vcmode.vchat>.top{grid-column:1/-1}
+.main.vcmode.vchat>#vcstage{grid-column:1;grid-row:2/5}
+.main.vcmode.vchat>#msgs{display:block!important;grid-column:2;grid-row:2;border-left:1px solid var(--line);min-height:0}
+.main.vcmode.vchat>.typing{display:block!important;grid-column:2;grid-row:3;border-left:1px solid var(--line)}
+.main.vcmode.vchat>.comp{display:block!important;grid-column:2;grid-row:4;border-left:1px solid var(--line)}
+.main.vcmode.vchat #msgs .welcome h1{font-size:20px}
+.main.vcmode.vchat #msgs .welcome .wico{width:48px;height:48px;font-size:24px}
+.main.vcmode.vchat .vgrid{padding-bottom:92px}
+@media (max-width:900px){
+ .main.vcmode.vchat{grid-template-columns:1fr;grid-template-rows:auto minmax(180px,38%) minmax(0,1fr) auto auto}
+ .main.vcmode.vchat>#vcstage{grid-column:1;grid-row:2}
+ .main.vcmode.vchat>#msgs{grid-column:1;grid-row:3;border-left:0;border-top:1px solid var(--line)}
+ .main.vcmode.vchat>.typing{grid-column:1;grid-row:4;border-left:0}
+ .main.vcmode.vchat>.comp{grid-column:1;grid-row:5;border-left:0}
+ .main.vcmode.vchat .vgrid{padding:8px 8px 70px}
+ .main.vcmode.vchat .vcp2 button{width:40px;height:40px;font-size:17px}
+}
+#dvchat{margin:10px 0 0}
+
+/* edit, delete, logger */
+.medit{margin:2px 0 4px}
+.medit textarea{width:100%;resize:none;min-height:40px;max-height:300px;padding:9px 12px;border-radius:10px;border:1px solid var(--acc);background:var(--card);color:var(--text);font:inherit;outline:none}
+.medit .mute button{color:var(--acc);font-weight:700;padding:0}
+.medit .mute button:hover{text-decoration:underline}
+.edt{font-size:11px;color:var(--mute);margin-top:-1px}
+.edt button{font-size:11px;color:var(--mute);padding:0;text-decoration:underline dotted}
+.edt button:hover{color:var(--acc)}
+.mhist{margin:4px 0 2px;padding:6px 10px;border-left:3px solid var(--line);background:color-mix(in srgb,var(--line) 30%,transparent);border-radius:0 8px 8px 0;font-size:13px;color:var(--mute)}
+.mhist>div{display:flex;gap:8px;align-items:baseline}
+.mhist time{font-size:10px;white-space:nowrap}
+.m.mdel{background:linear-gradient(90deg,rgba(229,72,77,.12),rgba(229,72,77,.04))}
+.m.mdel .tx{color:#e5484d}
+.deltag{font-size:11px;color:#e5484d;font-weight:700}
+.m.mdel .qr,.m.mdel .rx,.m.mdel .mt button:not([data-mlhide]){display:none}
+
+/* roles */
+.mention.role{background:color-mix(in srgb,var(--rc) 22%,transparent);color:var(--rc);border-radius:5px;padding:0 3px;font-weight:700}
+.ricon{margin-left:4px;font-size:.95em}
+.h .hn{font-weight:700}
+.rled{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+.rlist{display:flex;flex-direction:column;gap:4px;position:sticky;top:0}
+.rlist>.btn{margin-bottom:8px}
+.rli{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 10px;border-radius:10px;cursor:pointer;transition:background .15s}
+.rli:hover{background:var(--hover)}
+.rli.on{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.rli.ev{margin-top:8px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;padding-top:12px}
+.rli.ev .rdot{background:var(--mute)}
+.rlin{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.rli small{color:var(--mute);font-size:12px}
+.rtags i{font-style:normal;font-size:12px}
+.rli .ssmv{display:flex;flex-direction:column}
+.rli .ssmv button{font-size:9px;line-height:1;padding:1px 4px;color:var(--mute)}
+.rpane{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.rph{margin:20px 0 8px;font:800 12px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.rpane>.rph:first-child{margin-top:0}
+.rprev{background:var(--main);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.rprevm{display:flex;align-items:center;gap:8px;margin-top:6px}
+.rprevn{font-weight:800;font-size:16px}
+.rcols{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rcols .chk2{margin:0}
+.ricin{width:100%;max-width:120px;text-align:center;font-size:18px}
+.ricq{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
+.ricq button{width:30px;height:30px;border-radius:8px;font-size:16px}.ricq button:hover{background:var(--hover)}
+.ricq .rqx{width:auto;padding:0 8px;font-size:12px;color:var(--mute)}
+.rtog{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;color:var(--text)!important;margin:0!important}
+.rtog span{display:flex;flex-direction:column;min-width:0}
+.rtog small{color:var(--mute);font-size:12.5px;font-weight:400}
+.rtog.big b{color:#e5484d}
+.rtog.dis{opacity:.55;cursor:not-allowed}
+input.rsw{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;margin:0}
+input.rsw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .25s var(--spring,ease)}
+input.rsw:checked{background:#3ccf7a}
+input.rsw:checked::after{transform:translateX(18px)}
+input.rsw:disabled{cursor:not-allowed;opacity:.6}
+input.rsw.saving{opacity:.6}
+.rgall{margin:8px 0 4px}
+.rnote{margin:8px 0 0}
+.rdz{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.rdz .ssdel{font-weight:700;padding:8px 12px;border-radius:9px}
+.vchtg{flex:1;min-width:0;text-align:left;padding:8px 12px;border-radius:9px;border:1px solid var(--line);font-weight:600;color:var(--mute);transition:background .15s,color .15s}
+.vchtg.on{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 50%,var(--line));background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.ssh3{margin:18px 0 6px;font-size:15px}
+@media (max-width:760px){.rled{grid-template-columns:1fr}.rlist{position:static}}
+#ssc label.rtog{display:flex!important;align-items:center;justify-content:space-between;font-weight:400}
+#ssc label.rtog b{font-weight:700}
+#ssc .rcols label.chk2{display:flex;align-items:center;gap:6px;margin:0}
+
+/* loading screen (shown before the app or the login screen) */
+#boot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--acc) 16%,var(--rail)) 0,var(--rail) 60%);transition:opacity .45s ease,visibility .45s}
+#boot.out{opacity:0;visibility:hidden;pointer-events:none}
+#boot.out .bootc{transform:scale(1.06);transition:transform .45s var(--ease,ease)}
+.bootc{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:20px}
+.bootlogo{width:96px!important;height:96px!important;border-radius:28px!important;box-shadow:0 18px 40px rgba(0,0,0,.25);animation:bootIn .7s cubic-bezier(.34,1.56,.64,1) both,bootFloat 2.4s ease-in-out .7s infinite}
+.bootw{font:800 30px var(--disp);letter-spacing:-.02em;animation:bootFade .5s ease .12s both}
+.bootbar{width:150px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden;animation:bootFade .5s ease .2s both}
+.bootbar i{display:block;width:40%;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--acc),var(--hot));animation:bootBar 1.1s ease-in-out infinite}
+.boott{margin:0;color:var(--mute);font-size:14px;min-height:20px;animation:bootFade .5s ease .28s both}
+.bootretry{margin-top:4px}
+@keyframes bootIn{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes bootFloat{50%{transform:translateY(-6px)}}
+@keyframes bootFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes bootBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.bootlogo,.bootbar i{animation:none}}
+
 /* =================== Kinetix mobile (touch) layout =================== */
 body.mobile{font-size:calc(16px*var(--fs,1));-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 body.mobile input,body.mobile textarea,body.mobile select{font-size:16px}
@@ -1050,6 +1217,7 @@ body.mobile #toast{bottom:calc(84px + env(safe-area-inset-bottom,0))}
 </style>
 </head>
 <body class="mobile">
+<div id="boot" role="status" aria-live="polite" aria-label="Loading Kinetix"><div class="bootc"><div class="logo bootlogo" aria-hidden="true">K</div><div class="bootw">Kinetix</div><div class="bootbar" aria-hidden="true"><i></i></div><p class="boott" id="boott">Loading…</p><div class="bootretry" id="bootretry" hidden><button type="button" class="btn p" onclick="location.reload()">Try again</button></div></div></div>
 <div id="auth" hidden><div class="ac"><div class="logo">K</div><h1>Kinetix</h1><p id="asub">Welcome back.</p>
 <div class="tabs"><button id="tl" class="on">Log in</button><button id="ts">Sign up</button></div>
 <div id="fe" hidden><label for="ae">Email</label><input id="ae" type="email" autocomplete="email"></div>
@@ -1064,14 +1232,14 @@ body.mobile #toast{bottom:calc(84px + env(safe-area-inset-bottom,0))}
   <nav class="rail" id="rail" aria-label="Servers"></nav>
   <aside class="side" id="side"></aside>
   <section class="main">
-    <header class="top"><button class="ico menu" id="menu" aria-label="Open channels">☰</button><span id="chn"></span><span class="t" id="cht"></span><button class="ico" id="callBtn" hidden aria-label="Start a voice call" title="Start a voice call">&#x1F4DE;</button></header>
+    <header class="top"><button class="ico menu" id="menu" aria-label="Open channels">☰</button><span id="chn"></span><span class="t" id="cht"></span><button class="ico" id="vchatBtn" hidden aria-label="Show chat" title="Show chat">💬</button><button class="ico" id="callBtn" hidden aria-label="Start a voice call" title="Start a voice call">&#x1F4DE;</button></header>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <div class="typing" id="typing"></div>
     <div class="comp"><div id="attTray" class="atray" hidden></div><div class="cbox"><button id="attBtn" class="attb" type="button" aria-label="Upload files" title="Upload files or GIFs">+</button><input type="file" id="attIn" multiple hidden><textarea id="inp" rows="1" autocomplete="off" aria-label="Message"></textarea><span id="ccount" class="ccount" hidden></span><button id="sendBtn" class="sendb" type="button" aria-label="Send message">&#x27A4;</button></div></div>
   </section>
   <aside class="mem" id="mem"></aside>
 </div>
-<dialog id="dlg"><h3 id="dt"></h3><div class="seg" id="dkind" hidden><button type="button" data-v="text"># Text</button><button type="button" data-v="voice">🔊 Voice</button></div><input id="di" maxlength="24" autocomplete="off"><div class="row"><button class="btn g" id="dc">Cancel</button><button class="btn p" id="dok">Create</button></div></dialog>
+<dialog id="dlg"><h3 id="dt"></h3><div class="seg" id="dkind" hidden><button type="button" data-v="text"># Text</button><button type="button" data-v="voice">🔊 Voice</button></div><input id="di" maxlength="24" autocomplete="off"><label class="chk2" id="dvchat" hidden><input type="checkbox" id="dvchatc" checked><span>Text chat in this voice channel</span></label><div class="row"><button class="btn g" id="dc">Cancel</button><button class="btn p" id="dok">Create</button></div></dialog>
 <dialog id="pdlg"><h3>Your profile</h3>
 <div class="pv" id="pv"></div>
 <label>Badges</label><div class="bgrid" id="bgrid"></div><p class="phint" id="bgh"></p>
@@ -1249,10 +1417,10 @@ async function loadServers(){
 }
 async function loadMsgs(keep){
  const cid=S.sel.c;if(!cid)return;
- const {data,error}=await sb.from('messages').select('id,channel_id,user_id,content,attachments,created_at,reactions(emoji,user_id)').eq('channel_id',cid).order('id',{ascending:false}).limit(100);
+ const {data,error}=await sb.from('messages').select('id,channel_id,user_id,content,attachments,created_at,edited_at,reactions(emoji,user_id)').eq('channel_id',cid).order('id',{ascending:false}).limit(100);
  if(error){S.loading=false;renderMsgs(true);return note(error.message)}
  if(S.sel.c!==cid)return;
- S.msgs=(data||[]).reverse();await Promise.all([ensureP(S.msgs.map(m=>m.user_id)),ensureAtts(S.msgs)]);if(S.sel.c!==cid)return;S.rendered=new Set(S.msgs.map(m=>m.id));S.loading=false;renderMsgs(keep);
+ S.msgs=mlogMerge(cid,(data||[]).reverse());await Promise.all([ensureP(S.msgs.map(m=>m.user_id)),ensureAtts(S.msgs)]);if(S.sel.c!==cid)return;S.rendered=new Set(S.msgs.map(m=>m.id));S.loading=false;renderMsgs(keep);
 }
 async function loadMembers(){
  const sid=S.sel.s;if(!sid)return;
@@ -1260,8 +1428,8 @@ async function loadMembers(){
  S.perm=S.perm||{};const was=S.perm[sid];S.perm[sid]=!pr.error&&pr.data===true;if(was!==S.perm[sid]&&S.sel.s===sid&&!S.home)renderSide();
  S.members=data||[];await Promise.all([ensureP(S.members.map(m=>m.user_id)),loadRoles(sid)]);if(S.sel.s!==sid)return;renderMem();renderMsgs(true);
 }
-async function openChan(sid,cid){
- S.home=false;S.dmSel=null;S.vcv=null;document.body.classList.remove('home');
+async function openChan(sid,cid,home){
+ S.home=false;S.dmSel=null;S.vcv=null;S.shome=!!home;S.lastCh=S.lastCh||{};if(cid)S.lastCh[sid]=cid;document.body.classList.remove('home');
  S.sel={s:sid,c:cid||null};if(cid)S.unread[cid]=0;S.msgs=[];S.members=[];S.loading=!!cid;S.jump=true;
  ensureVcCh(sid);pruneVcChs(sid);
  const chg=S.lastSid!==sid;S.lastSid=sid;
@@ -1282,6 +1450,8 @@ function subscribe(){
  if(S.rt)return;
  S.rt=sb.channel('kx')
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>onMsg(p.new))
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},p=>onMsgEdit(p.new))
+  .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>onMsgDelete(p.old))
   .on('postgres_changes',{event:'*',schema:'public',table:'reactions'},()=>{if(S.sel.c)loadMsgs(true)})
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},p=>{P[p.new.id]=p.new;if(S.me&&p.new.id===S.me.id)S.me=p.new;renderSide();renderMem();renderMsgs(true)})
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'dm_messages'},p=>onDM(p.new))
@@ -1319,30 +1489,30 @@ function renderSide(){
   const items=chs.filter(c=>c.category_id===k.id),closed=!!col[k.id],un=items.reduce((a,c)=>a+(S.unread[c.id]||0),0);
   list+=`<div class="catrow"><button class="cat" data-k="${k.id}" aria-expanded="${!closed}"><span aria-hidden="true">${closed?'\u25b8':'\u25be'}</span> ${esc(k.name)}${closed&&un?`<span class="n">${un}</span>`:''}</button>${canMng?`<button class="ico sm hov" data-addc="${k.id}" aria-label="Create channel in ${esc(k.name)}" title="Create channel">+</button>`:''}</div>`+items.filter(c=>!closed||c.id===S.sel.c).map(chBtn).join('');
  });
- $('side').innerHTML=srvHeader(s)+`<div class="chs">${list}${canMng?'<button class="ch addcat" id="addCat">+ Add category</button>':''}</div>${meBar()}`;
+ $('side').innerHTML=srvHeader(s)+`<div class="chs">${sideTop(s)}${list}${canMng?'<button class="ch addcat" id="addCat">+ Add category</button>':''}</div>${meBar()}`;
  const nsc=$('side').querySelector('.chs');if(nsc)nsc.scrollTop=keepTop;kxAfterSide();
 }
 function renderMem(){
  if(S.home||!curSrv()){$('mem').innerHTML='';return}
  const ms=[...S.members],groups=new Map(),off=[];
- const roles=(R.roles[S.sel.s]||[]).filter(r=>!r.is_default).sort((a,b)=>b.position-a.position);
+ const roles=(R.roles[S.sel.s]||[]).filter(r=>!r.is_default&&r.hoist!==false).sort((a,b)=>b.position-a.position);
  ms.sort((a,b)=>nm(P[a.user_id]).localeCompare(nm(P[b.user_id])));
  ms.forEach(m=>{
   if(liveStatus(m.user_id)==='offline')return off.push(m);
-  const top=topRole(m.user_id),k=top?top.id:'_on';
+  const top=userRoles(m.user_id).find(r=>r.hoist!==false),k=top?top.id:'_on';
   if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);
  });
  const row=(m,i)=>{const p=P[m.user_id]||{},k=liveStatus(m.user_id),st=STAT[k],col=nameColor(m.user_id);
-  return `<div class="mm ${k==='offline'?'off':''}" data-u="${esc(m.user_id)}" style="--i:${Math.min(i,20)}"><div class="av s ${p.avatar_shape||''}" style="background:${avBg(p)};position:relative">${p.avatar_url?'':esc(nm(p)[0].toUpperCase())}<span class="st" style="background:${st[1]}"></span></div><span class="mmn" ${col?`style="color:${esc(col)}"`:''}>${esc(m.nickname||nm(p))}</span>${curSrv().owner_id===m.user_id?'<span class="crown" title="Server owner">👑</span>':''}</div>`};
+  return `<div class="mm ${k==='offline'?'off':''}" data-u="${esc(m.user_id)}" style="--i:${Math.min(i,20)}"><div class="av s ${p.avatar_shape||''}" style="background:${avBg(p)};position:relative">${p.avatar_url?'':esc(nm(p)[0].toUpperCase())}<span class="st" style="background:${st[1]}"></span></div><span class="mmn" style="${nameStyle(m.user_id)}">${esc(m.nickname||nm(p))}</span>${roleIcon(m.user_id)}${curSrv().owner_id===m.user_id?'<span class="crown" title="Server owner">👑</span>':''}</div>`};
  let h='',i=0;
- roles.forEach(r=>{const g=groups.get(r.id);if(g)h+=`<h3>${esc(r.name)} — ${g.length}</h3>`+g.map(m=>row(m,i++)).join('')});
+ roles.forEach(r=>{const g=groups.get(r.id);if(g)h+=`<h3>${r.icon?esc(r.icon)+' ':''}${esc(r.name)} — ${g.length}</h3>`+g.map(m=>row(m,i++)).join('')});
  const on=groups.get('_on');if(on)h+=`<h3>Online — ${on.length}</h3>`+on.map(m=>row(m,i++)).join('');
  if(off.length)h+=`<h3>Offline — ${off.length}</h3>`+off.map(m=>row(m,i++)).join('');
  $('mem').innerHTML=h;kxAfterMem();
 }
 function renderMsgs(keep){
  $('callBtn').hidden=!(S.home&&S.dmSel);
- if(vcRoute())return;
+ const hr=homeRoute();if(vcRoute()||hr)return;
  if(S.home){S.dmSel?renderDM(keep):renderHomeMain();return}
  const c=curChan(),el=$('msgs');
  if(!c){
@@ -1351,17 +1521,17 @@ function renderMsgs(keep){
   $('inp').placeholder=has?'No channels yet':'Create a server to start chatting';
   el.innerHTML=`<div class="welcome"><h1>${has?'No channels yet':'Welcome to Kinetix'}</h1><p>${has?'Create a channel with the + button.':'Create a server or join one with an invite code.'}</p>${has?'':'<p style="margin-top:14px"><button class="btn p" data-new="1">Create a server</button></p>'}</div>`;return;
  }
- $('inp').disabled=false;$('chn').textContent='# '+c.name;$('cht').textContent=c.topic;$('inp').placeholder='Message #'+c.name;
+ const cp=c.kind==='voice'?'\ud83d\udd0a ':'#';$('inp').disabled=false;$('chn').textContent=(c.kind==='voice'?cp:'# ')+c.name;$('cht').textContent=c.kind==='voice'?(((OCC[c.id]||[]).length||'Nobody')+' in voice'):c.topic;$('inp').placeholder='Message '+cp+c.name;
  if(S.loading&&!S.msgs.length){el.innerHTML=skel();return}
  const near=el.scrollHeight-el.scrollTop-el.clientHeight<160;
  const re=new RegExp('@'+S.me.username.replace(/\W/g,'\\$&')+'\\b','i');
- const sv=curSrv()||{};S.wSeen=S.wSeen||new Set();const wNew=!S.wSeen.has(c.id);let h=`<div class="welcome ${wNew?'anim':''}"><div class="wico">#</div><h1>Welcome to #${esc(c.name)}!</h1><p>This is the start of #${esc(c.name)}. ${esc(c.topic)}</p>${sv.welcome_text?`<div class="wmsg">${fmt(sv.welcome_text)}</div>`:''}</div>`,prev=null;S.rxNext={};
+ const sv=curSrv()||{};S.wSeen=S.wSeen||new Set();const wNew=!S.wSeen.has(c.id);let h=`<div class="welcome ${wNew?'anim':''}"><div class="wico">${c.kind==='voice'?'\ud83d\udd0a':'#'}</div><h1>Welcome to ${cp}${esc(c.name)}!</h1><p>This is the start of ${cp}${esc(c.name)}. ${c.kind==='voice'?'Messages here stay with the voice channel.':esc(c.topic)}</p>${sv.welcome_text?`<div class="wmsg">${fmt(sv.welcome_text)}</div>`:''}</div>`,prev=null;S.rxNext={};
  S.msgs.forEach(m=>{
   const p=P[m.user_id]||{},first=!prev||prev.user_id!==m.user_id||new Date(m.created_at)-new Date(prev.created_at)>300000;prev=m;
   const g={};(m.reactions||[]).forEach(r=>(g[r.emoji]=g[r.emoji]||[]).push(r.user_id));
   const rxe=Object.entries(g).map(([e,u])=>{const k=m.id+'|'+e,bump=S.rxPrev&&k in S.rxPrev&&S.rxPrev[k]!==u.length;S.rxNext[k]=u.length;return `<button class="${u.includes(S.me.id)?'mine':''} ${bump?'bump':''} ${S.rxPrev&&!(k in S.rxPrev)&&S.rendered.has(m.id)?'pop':''}" data-r="${m.id}" data-e="${esc(e)}">${esc(e)} <b>${u.length}</b></button>`}).join('');
-  const ment=m.user_id!==S.me.id&&re.test(m.content),fresh=!S.rendered.has(m.id),ncol=nameColor(m.user_id)||p.accent_color||'inherit';
-  h+=`<div class="m ${first?'first':''} ${ment?'ment':''} ${fresh?'fresh':''} ${m.tmp?'tmp':''}" data-mid="${m.id}">${first?av(p):`<div class="gut">${time(m.created_at)}</div>`}<div><div>${first?`<span class="h" data-u="${esc(m.user_id)}" style="color:${esc(ncol)}">${esc(memberName(m.user_id))}${SR[m.user_id]?`<span class="stag mini s-${SR[m.user_id]}">${ROLEL[SR[m.user_id]]}</span>`:''}<time>${time(m.created_at)}</time></span>`:''}</div>${msgBody(m)}${rxe?`<div class="rx">${rxe}</div>`:''}${m.tmp?'':qrRow(m.id)}</div>${m.tmp?'':`<div class="mt"><button data-rxm="${m.id}" aria-label="Add reaction" title="Add reaction">\ud83d\ude00</button>${m.user_id!==S.me.id?`<button data-rep="${m.id}" aria-label="Report message" title="Report message">\u2691</button>`:''}</div>`}</div>`;
+  const ment=m.user_id!==S.me.id&&(re.test(m.content)||mentionsMyRole(m.content)),fresh=!S.rendered.has(m.id);
+  h+=`<div class="m ${first?'first':''} ${ment?'ment':''} ${fresh?'fresh':''} ${m.tmp?'tmp':''} ${m.deleted?'mdel':''}" data-mid="${m.id}">${first?av(p):`<div class="gut">${time(m.created_at)}</div>`}<div><div>${first?`<span class="h" data-u="${esc(m.user_id)}"><span class="hn" style="${nameStyle(m.user_id,p.accent_color)}">${esc(memberName(m.user_id))}</span>${roleIcon(m.user_id)}${SR[m.user_id]?`<span class="stag mini s-${SR[m.user_id]}">${ROLEL[SR[m.user_id]]}</span>`:''}<time>${time(m.created_at)}</time></span>`:''}</div>${msgBody(m)}${msgExtra(m)}${rxe?`<div class="rx">${rxe}</div>`:''}${m.tmp?'':qrRow(m.id)}</div>${m.tmp?'':`<div class="mt"><button data-rxm="${m.id}" aria-label="Add reaction" title="Add reaction">\ud83d\ude00</button>${msgTools(m)}${m.user_id!==S.me.id?`<button data-rep="${m.id}" aria-label="Report message" title="Report message">\u2691</button>`:''}</div>`}</div>`;
  });
  el.innerHTML=h;fillAtts(el);S.wSeen.add(c.id);S.msgs.forEach(m=>S.rendered.add(m.id));S.rxPrev=S.rxNext;if(hvId){const he=el.querySelector(`.m[data-mid="${hvId}"]`);if(he&&holdId===hvId)he.classList.add('hold','instant')}
  if(S.jump||(!keep&&near))el.scrollTo({top:el.scrollHeight,behavior:S.jump?'auto':'smooth'});
@@ -1371,8 +1541,8 @@ const renderAll=()=>{renderRail();renderSide();renderMem();renderMsgs()};
 
 /* ---------- actions ---------- */
 let cb;
-function ask(title,ph,fn,ok='Create',kind=false){cb=fn;$('dt').textContent=title;$('di').placeholder=ph;$('di').value='';$('dok').textContent=ok;$('dkind').hidden=!kind;if(kind)setKind('text');$('dlg').showModal();$('di').focus()}
-function setKind(k){pendKind=k;[...$('dkind').children].forEach(b=>b.classList.toggle('on',b.dataset.v===k))}
+function ask(title,ph,fn,ok='Create',kind=false){cb=fn;$('dt').textContent=title;$('di').placeholder=ph;$('di').value='';$('dok').textContent=ok;$('dkind').hidden=!kind;$('dvchat').hidden=true;if(kind)setKind('text');$('dlg').showModal();$('di').focus()}
+function setKind(k){pendKind=k;[...$('dkind').children].forEach(b=>b.classList.toggle('on',b.dataset.v===k));$('dvchat').hidden=k!=='voice'}
 $('dkind').onclick=e=>{const b=e.target.closest('[data-v]');if(b){setKind(b.dataset.v);$('di').focus()}};
 const done=()=>{const v=$('di').value.trim();if(v){$('dlg').close();cb(v)}};
 $('dok').onclick=done;$('di').onkeydown=e=>{if(e.key==='Enter')done()};$('dc').onclick=()=>$('dlg').close();
@@ -1464,11 +1634,11 @@ $('csn').onkeydown=e=>{if(e.key==='Enter')submitCreate()};
 async function joinServer(code){
  const {data,error}=await sb.rpc('join_server',{p_code:code});
  if(error)return note(error.message);
- await loadServers();openChan(data,first(data));
+ await loadServers();openServer(data,true);
 }
 async function createChannel(v){
  const name=v.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||'new-channel';
- const {data,error}=await sb.from('channels').insert({server_id:S.sel.s,name,category_id:pendCat||null,kind:pendKind||'text'}).select().single();
+ const {data,error}=await sb.from('channels').insert({server_id:S.sel.s,name,category_id:pendCat||null,kind:pendKind||'text',chat_enabled:pendKind==='voice'&&$('dvchatc').checked}).select().single();
  if(error)return note(error.message);
  await loadServers();if(data.kind==='voice')renderAll();else openChan(S.sel.s,data.id);
 }
@@ -1486,7 +1656,7 @@ async function makeInvite(){
 $('rail').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='homeBtn')openHome();
- else if(b.dataset.s)openChan(b.dataset.s,first(b.dataset.s));
+ else if(b.dataset.s)openServer(b.dataset.s);
  else if(b.id==='addS')openCreate();
  else if(b.id==='joinS')ask('Join a server','Invite code',joinServer,'Join');
  else if(b.id==='adminBtn')openAdmin();
@@ -1501,6 +1671,7 @@ $('side').onclick=e=>{
  if(b.id==='vcm')return toggleMute();if(b.id==='vcc')return makeClip('button');if(b.id==='vcd')return toggleDeaf();if(b.id==='vcl')return leaveCall();
  if(b.dataset.vc){const c=(S.chans[S.sel.s]||[]).find(x=>x.id===b.dataset.vc);if(c)openVC(c);return}
  if(S.home){if(b.dataset.dm)openDM(b.dataset.dm);else if(b.id==='frTab'){S.dmSel=null;if(S.ftab==='find')S.ftab='online';renderAll();swapAnim()}else if(b.id==='frFind'){S.dmSel=null;S.ftab='find';renderAll();swapAnim()}else if(b.id==='gear')openSettings();else if(b.id==='inboxBtn')openInbox();else if(b.dataset.pin)togglePin(b.dataset.pin);return}
+ if(sideTopClick(b))return;
  if(b.dataset.c)openChan(S.sel.s,b.dataset.c);
  else if(b.id==='gear')openSettings();
  else if(b.id==='inboxBtn')openInbox();
@@ -1513,6 +1684,7 @@ $('side').onclick=e=>{
 };
 $('menu').onclick=()=>document.body.classList.toggle('nav');
 $('msgs').onclick=e=>{
+ if(msgToolClick(e))return;
  if(S.home){
   if(!S.dmSel){
    const b=e.target.closest('button');
@@ -1759,25 +1931,30 @@ async function start(user){
  if(starting||(S.me&&S.me.id===user.id))return;starting=true;
  try{await start2(user)}finally{starting=false}
 }
+const BOOT={done:false};
+function bootDone(){if(BOOT.done)return;BOOT.done=true;const b=$('boot');if(!b)return;b.classList.add('out');setTimeout(()=>b.remove(),700)}
 async function start2(user){
+ $('boott').textContent='Signing you in\u2026';
  const {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
- if(!data){await sb.auth.signOut();return}
+ if(!data){await sb.auth.signOut();$('auth').hidden=false;bootDone();return}
  S.me=data;P[data.id]=data;
  await loadBadges([data.id]);
  {const {data:lv}=await sb.rpc('staff_level');S.level=lv||0;S.admin=S.level>=1}
+ $('boott').textContent='Loading your servers\u2026';
  await loadServers();
  $('ap').value='';$('auth').hidden=true;$('app').hidden=false;
  subscribe();
  startPresence();startInbox();pollReview();checkUpdate();loadFriends();loadDMs().then(()=>renderRail());
  if(!S.revTimer)S.revTimer=setInterval(()=>{pollReview();checkUpdate()},20000);
  const s=S.servers[0];
- if(s)openChan(s.id,first(s.id));else renderAll();
+ const ready=s?openServer(s.id):(renderAll(),null);
+ await Promise.race([ready,new Promise(r=>setTimeout(r,1500))]);bootDone();
 }
 function stop(){
  if(S.rt){sb.removeChannel(S.rt);S.rt=null}
  if(S.revTimer){clearInterval(S.revTimer);S.revTimer=null}
  Object.assign(S,{me:null,admin:false,level:0,servers:[],chans:{},sel:{s:null,c:null},msgs:[],members:[],unread:{}});vcTeardown();stopPresence();$('adm').hidden=true;SCR.review=SCR.ban=null;renderScreens();document.body.classList.remove('home');Object.assign(S,{home:false,dms:[],dmSel:null,dmMsgs:[],dmUnread:0,fr:{acc:[],inc:[],out:[]}});
- $('app').hidden=true;$('auth').hidden=false;setMode('login');
+ $('app').hidden=true;$('auth').hidden=false;setMode('login');bootDone();
 }
 /* ---------- home: friends and direct messages ---------- */
 function swapAnim(){const el=$('msgs');el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}
@@ -2558,13 +2735,13 @@ function srvHeader(s){
  return `<div class="sh ${bn?'has':''}" ${bn?`style="--sbn:${esc(bn)}"`:''}>${bn?'<div class="shb"></div>':''}<button class="shn" id="srvMenu" aria-haspopup="menu" title="${esc(s.description||s.name)}"><span class="shname">${esc(s.name)}</span><span class="chev" aria-hidden="true">▾</span></button><button class="ico" id="invite" title="Invite people" aria-label="Invite people">↗</button></div>`;
 }
 function openSrvMenu(btn){
- const s=curSrv();if(!s)return;const own=s.owner_id===S.me.id;
+ const s=curSrv();if(!s)return;const own=s.owner_id===S.me.id,mngS=SSTABS.some(([k])=>ssCanTab(k,s)&&k!=='invites'),mngC=own||kxCan('manage_channels');
  let m=$('smenu');if(!m){m=document.createElement('div');m.id='smenu';m.setAttribute('role','menu');document.body.appendChild(m)}
  if(!m.hidden&&m.dataset.s===s.id){m.hidden=true;btn.classList.remove('open');return}
  m.dataset.s=s.id;
  m.innerHTML=(s.description?`<p class="smd">${esc(s.description)}</p>`:'')+
   `<button data-sm="invite"><span>Invite people</span><i>↗</i></button>`+
-  (own?`<button data-sm="settings"><span>Server settings</span><i>⚙</i></button><button data-sm="chan"><span>Create channel</span><i>#</i></button><button data-sm="cat"><span>Create category</span><i>▤</i></button>`:'')+
+  (mngS?`<button data-sm="settings"><span>Server settings</span><i>⚙</i></button>`:'')+(mngC?`<button data-sm="chan"><span>Create channel</span><i>#</i></button><button data-sm="cat"><span>Create category</span><i>▤</i></button>`:'')+
   `<button data-sm="copy"><span>Copy server ID</span><i>⧉</i></button>`+
   (own?'':`<div class="smsep"></div><button data-sm="leave" class="dng"><span>Leave server</span><i>↩</i></button>`);
  const r=btn.getBoundingClientRect();m.style.left=(r.left+8)+'px';m.style.top=(r.bottom+6)+'px';m.style.width=Math.max(200,r.width-16)+'px';
@@ -2602,9 +2779,11 @@ function ssEl(){
 }
 function openSS(sid,tab){
  const s=S.servers.find(x=>x.id===sid);if(!s)return;
- if(s.owner_id!==S.me.id)return toast('Only the server owner can change server settings.');
+ const tabs=SSTABS.filter(([k])=>ssCanTab(k,s));
+ if(!tabs.length)return toast('You do not have permission to change server settings.');
+ if(!tab||!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
  ssEl();SS.sid=sid;SS.dirty=null;SS.pend={};
- $('ssnav').innerHTML=`<div class="ssh">${esc(s.name)}</div>`+SSTABS.map(([k,l])=>`<button data-st="${k}" class="${k==='danger'?'dng':''}">${l}</button>`).join('');
+ $('ssnav').innerHTML=`<div class="ssh">${esc(s.name)}</div>`+tabs.map(([k,l])=>`<button data-st="${k}" class="${k==='danger'?'dng':''}">${l}</button>`).join('');
  $('ss').hidden=false;document.body.classList.add('ssopen');ssTab(tab||'overview');
 }
 function closeSS(){if(SS.dirty&&!confirm('You have unsaved changes. Close anyway?'))return;$('ss').hidden=true;document.body.classList.remove('ssopen');$('ssbar').classList.remove('show');SS.dirty=null}
@@ -2630,10 +2809,16 @@ function ssOverview(el){
   <label for="sswm">Welcome message <span class="mute" style="font-weight:400">(shown at the top of every channel)</span></label><textarea id="sswm" class="asr" maxlength="400" data-f="welcome_text" placeholder="Welcome! Read #rules first."></textarea>
   <label>Banner</label><div class="row" style="justify-content:flex-start;margin-bottom:12px"><button class="btn g bd" data-a="banner" type="button">Upload banner</button><button class="btn g" data-a="nobanner" type="button">Remove banner image</button></div>
   <div class="two"><div><label for="ssbc">Banner color</label><input type="color" id="ssbc" data-f="banner_color" class="ssclr"></div><div><label for="ssac">Accent color</label><input type="color" id="ssac" data-f="accent_color" class="ssclr"></div></div>
+  <h3 class="ssh3">Home page</h3>
+  <label class="chk2"><input type="checkbox" id="sshome" data-f="home_enabled"><span>Show a Home page with shortcuts at the top of the channel list</span></label>
+  <label for="ssab">About <span class="mute" style="font-weight:400">(shown on the Home page)</span></label><textarea id="ssab" class="asr" maxlength="1000" data-f="about" placeholder="Tell new members what this server is about."></textarea>
+  <div class="two"><div><label for="ssrc">Rules channel</label><select id="ssrc" class="asr" data-f="rules_channel"></select></div><div><label for="sshc">“Say hi” channel</label><select id="sshc" class="asr" data-f="hello_channel"></select></div></div>
   <label class="chk2"><input type="checkbox" id="sspub" data-f="is_public"><span>Public server (staff can feature it; members still join with an invite)</span></label>
  </div><div><label>Preview</label><div class="sspv" id="sspv"></div></div></div>
  <input type="file" id="ssfi" accept="image/*" hidden><input type="file" id="ssfb" accept="image/*" hidden>`;
  $('ssn').value=s.name||'';$('ssd').value=s.description||'';$("sswm").value=s.welcome_text||'';
+ const tch=(S.chans[s.id]||[]).filter(c=>c.kind!=='voice'),chOpt=v=>'<option value="">None</option>'+tch.map(c=>`<option value="${c.id}" ${v===c.id?'selected':''}># ${esc(c.name)}</option>`).join('');
+ $('ssrc').innerHTML=chOpt(s.rules_channel);$('sshc').innerHTML=chOpt(s.hello_channel).replace('>None<','>First text channel<');$('ssab').value=s.about||'';$('sshome').checked=s.home_enabled!==false;
  $('ssbc').value=s.banner_color||'#ff5103';$('ssac').value=s.accent_color||'#ff5103';$('sspub').checked=!!s.is_public;
  $('ssfi').onchange=e=>ssPick(e,'icon');$('ssfb').onchange=e=>ssPick(e,'banner');
  ssPreview();
@@ -2663,7 +2848,7 @@ function ssDirty(){if(SS.tab!=='overview')return;SS.dirty=true;$('ssbar').classL
 function ssInput(e){if(e.target.closest('#ssc [data-f]')){ssDirty();ssPreview()}}
 async function ssSaveOverview(){
  const s=ssSrv(),v=ssVals(),btn=$('sssv');
- const up={name:v.name.trim().slice(0,48)||s.name,description:v.description.trim(),welcome_text:v.welcome_text.trim(),banner_color:v.banner_color,accent_color:v.accent_color,is_public:!!v.is_public};
+ const up={name:v.name.trim().slice(0,48)||s.name,description:v.description.trim(),welcome_text:v.welcome_text.trim(),banner_color:v.banner_color,accent_color:v.accent_color,is_public:!!v.is_public,about:String(v.about||'').trim().slice(0,1000),rules_channel:v.rules_channel||null,hello_channel:v.hello_channel||null,home_enabled:!!v.home_enabled};
  btn.disabled=true;btn.textContent='Saving…';
  try{
   if(SS.pend.icon)up.icon_url=await upload('avatars',SS.pend.icon);else if(SS.pend.iconUrl===null)up.icon_url=null;
@@ -2683,7 +2868,7 @@ async function ssChannels(el){
  await loadServers();
  const sid=SS.sid,chs=S.chans[sid]||[],cats=(S.cats[sid]||[]).slice().sort((a,b)=>a.position-b.position);
  const opt=c=>`<option value="">No category</option>`+cats.map(k=>`<option value="${k.id}" ${c.category_id===k.id?'selected':''}>${esc(k.name)}</option>`).join('');
- const row=(c,i,n)=>`<div class="ssi" style="--i:${i}"><span class="ssk">${c.kind==='voice'?'🔊':c.kind==='announcement'?'📢':'#'}</span><input class="asr" value="${esc(c.name)}" data-cn="${c.id}" maxlength="32" aria-label="Channel name"><input class="asr" value="${esc(c.topic||'')}" data-ct="${c.id}" maxlength="200" placeholder="${c.kind==='voice'?'Voice channel':'Topic'}" ${c.kind==='voice'?'disabled':''} aria-label="Channel topic"><select class="asr" data-cc="${c.id}" aria-label="Category">${opt(c)}</select><span class="ssmv"><button data-mv="${c.id}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">▲</button><button data-mv="${c.id}" data-d="1" ${i<n-1?'':'disabled'} aria-label="Move down">▼</button></span><button class="dng ssdel" data-dc="${c.id}" aria-label="Delete channel">🗑</button></div>`;
+ const row=(c,i,n)=>`<div class="ssi" style="--i:${i}"><span class="ssk">${c.kind==='voice'?'🔊':c.kind==='announcement'?'📢':'#'}</span><input class="asr" value="${esc(c.name)}" data-cn="${c.id}" maxlength="32" aria-label="Channel name">${c.kind==='voice'?`<button type="button" class="vchtg ${c.chat_enabled?'on':''}" data-vchat="${c.id}" aria-pressed="${!!c.chat_enabled}" title="Text chat inside this voice channel">\ud83d\udcac Chat ${c.chat_enabled?'on':'off'}</button>`:`<input class="asr" value="${esc(c.topic||'')}" data-ct="${c.id}" maxlength="200" placeholder="Topic" aria-label="Channel topic">`}<select class="asr" data-cc="${c.id}" aria-label="Category">${opt(c)}</select><span class="ssmv"><button data-mv="${c.id}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">▲</button><button data-mv="${c.id}" data-d="1" ${i<n-1?'':'disabled'} aria-label="Move down">▼</button></span><button class="dng ssdel" data-dc="${c.id}" aria-label="Delete channel">🗑</button></div>`;
  const group=(title,list,cat)=>`<div class="ssg"><div class="ssgh">${cat?`<input class="asr ssgn" value="${esc(cat.name)}" data-kn="${cat.id}" maxlength="32" aria-label="Category name"><span class="ssmv"><button data-km="${cat.id}" data-d="-1" aria-label="Move category up">▲</button><button data-km="${cat.id}" data-d="1" aria-label="Move category down">▼</button></span><button class="dng ssdel" data-dk="${cat.id}" aria-label="Delete category">🗑</button>`:`<b>${title}</b>`}</div>${list.map((c,i)=>row(c,i,list.length)).join('')||'<p class="mute small" style="margin:6px 0 0">No channels here.</p>'}</div>`;
  const loose=chs.filter(c=>!cats.some(k=>k.id===c.category_id));
  el.innerHTML=`<h2>Channels</h2><p class="mute">Changes save as soon as you leave a field. Use the arrows to reorder.</p><div class="row" style="justify-content:flex-start;margin-bottom:14px"><button class="btn p" data-a="newch" type="button">+ Text channel</button><button class="btn g bd" data-a="newvc" type="button">+ Voice channel</button><button class="btn g bd" data-a="newcat" type="button">+ Category</button></div>`+
@@ -2764,8 +2949,9 @@ async function ssClick(e){
   if(d.a==='banner')return $('ssfb').click();
   if(d.a==='noicon'){SS.pend.icon=null;SS.pend.iconUrl=null;ssDirty();return ssPreview()}
   if(d.a==='nobanner'){SS.pend.banner=null;SS.pend.bannerUrl=null;ssDirty();return ssPreview()}
-  if(d.a==='newch'||d.a==='newvc'){const n=prompt(d.a==='newvc'?'Voice channel name':'Channel name');if(!n)return;const {error}=await sb.from('channels').insert({server_id:sid,name:n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||'new-channel',kind:d.a==='newvc'?'voice':'text',position:(S.chans[sid]||[]).length});if(error)throw error;await loadServers();if(S.sel.s===sid)renderSide();return ssChannels($('ssc'))}
+  if(d.a==='newch'||d.a==='newvc'){const n=prompt(d.a==='newvc'?'Voice channel name':'Channel name');if(!n)return;const {error}=await sb.from('channels').insert({server_id:sid,name:n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||'new-channel',kind:d.a==='newvc'?'voice':'text',chat_enabled:d.a==='newvc',position:(S.chans[sid]||[]).length});if(error)throw error;await loadServers();if(S.sel.s===sid)renderSide();return ssChannels($('ssc'))}
   if(d.a==='newcat'){const n=prompt('Category name');if(!n)return;const cats=S.cats[sid]||[];const {error}=await sb.from('categories').insert({server_id:sid,name:n.slice(0,32),position:cats.length?Math.max(...cats.map(k=>k.position))+1:0});if(error)throw error;await loadServers();if(S.sel.s===sid)renderSide();return ssChannels($('ssc'))}
+  if(d.vchat){const c=(S.chans[sid]||[]).find(x=>x.id===d.vchat);const {error}=await sb.from('channels').update({chat_enabled:!c.chat_enabled}).eq('id',c.id);if(error)throw error;await loadServers();if(S.sel.s===sid){renderSide();renderMsgs(true)}toast(c.chat_enabled?'Chat turned off for this voice channel.':'Chat turned on for this voice channel.');return ssChannels($('ssc'))}
   if(d.mv){const c=(S.chans[sid]||[]).find(x=>x.id===d.mv),cats=S.cats[sid]||[];const grp=(S.chans[sid]||[]).filter(x=>cats.some(k=>k.id===c.category_id)?x.category_id===c.category_id:!cats.some(k=>k.id===x.category_id));await reorder('channels',grp,d.mv,+d.d);await loadServers();if(S.sel.s===sid)renderSide();return ssChannels($('ssc'))}
   if(d.km){const cats=(S.cats[sid]||[]).slice().sort((a,b)=>a.position-b.position);await reorder('categories',cats,d.km,+d.d);await loadServers();if(S.sel.s===sid)renderSide();return ssChannels($('ssc'))}
   if(d.dc){const c=(S.chans[sid]||[]).find(x=>x.id===d.dc);if(!confirm('Delete #'+c.name+' and all of its messages?'))return;const {error}=await sb.from('channels').delete().eq('id',d.dc);if(error)throw error;await loadServers();if(S.sel.c===d.dc)openChan(sid,first(sid));else if(S.sel.s===sid)renderSide();toast('Channel deleted.');return ssChannels($('ssc'))}
@@ -2823,7 +3009,9 @@ function kxFmt(t){
  let h=esc(String(t==null?'':t).replace(/\u0001/g,''));
  const am=activeMods();
  for(const m of am)if(m.fmt)h=m.fmt(h,t);
+ const rk=[];h=roleMentions(h,rk);
  h=segs(h,x=>x.replace(/@(\w+)/g,'<span class="mention">$&</span>'));
+ h=h.replace(/\u0002(\d+)\u0002/g,(_,i)=>rk[+i]);
  for(const m of am)if(m.post)h=m.post(h,t);
  return h;
 }
@@ -3419,7 +3607,7 @@ function party(){
 }
 function credits(){
  let c=$('credits');if(c)c.remove();c=document.createElement('div');c.id='credits';
- c.innerHTML=`<div class="crr"><div class="logo mlogo" aria-hidden="true">K</div><h1>Kinetix</h1><p>Chat that keeps up with you</p><h3>Created by</h3><p>NotAKet_</p><h3>Built with</h3><p>friends, late nights and too many emoji</p><h3>Starring</h3><p>Everyone in the Core server</p><h3>Special thanks</h3><p>You, for finding this 💛</p><p class="mute small">Psst: try ↑↑↓↓←→←→ B A</p></div>`;
+ c.innerHTML=`<div class="crr"><div class="logo mlogo" aria-hidden="true">K</div><h1>Kinetix</h1><p>Chat that keeps up with you</p><h3>Created by</h3><p>NotAKet_ and Thierry</p><h3>Built with</h3><p>Supabase and Claude</p><h3>Starring</h3><p>Everyone in the Core server</p><h3>Special thanks</h3><p>You, for finding this 💛</p><p class="mute small">Psst: try ↑↑↓↓←→←→ B A</p></div>`;
  c.onclick=()=>c.remove();document.body.appendChild(c);setTimeout(()=>c.remove(),16000);
 }
 (()=>{const code=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let i=0;
@@ -3437,7 +3625,7 @@ function clipStart(stream){
   const ctx=new (window.AudioContext||window.webkitAudioContext)();CLIP.ctx=ctx;CLIP.rate=ctx.sampleRate;CLIP.buf=new Float32Array(Math.ceil(ctx.sampleRate*61));CLIP.pos=0;CLIP.filled=0;
   CLIP.mix=ctx.createGain();CLIP.proc=ctx.createScriptProcessor(4096,1,1);CLIP.mix.connect(CLIP.proc);
   const sink=ctx.createGain();sink.gain.value=0;CLIP.proc.connect(sink);sink.connect(ctx.destination);
-  CLIP.proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),b=CLIP.buf,L=b.length;let p=CLIP.pos;for(let i=0;i<d.length;i++){b[p]=d[i];p=p+1===L?0:p+1}CLIP.pos=p;CLIP.filled=Math.min(L,CLIP.filled+d.length)};
+  CLIP.proc.onaudioprocess=e=>{const b=CLIP.buf;if(!b)return;const d=e.inputBuffer.getChannelData(0),L=b.length;let p=CLIP.pos;for(let i=0;i<d.length;i++){b[p]=d[i];p=p+1===L?0:p+1}CLIP.pos=p;CLIP.filled=Math.min(L,CLIP.filled+d.length)};
   if(ctx.state==='suspended')ctx.resume();
   clipAdd('_me',stream);Object.entries(VC.aud||{}).forEach(([uid,a])=>{if(a.srcObject)clipAdd(uid,a.srcObject)});
   startTrigger();
@@ -3630,7 +3818,7 @@ function trackVC(){
 /* ---------- sidebar ---------- */
 function vcBtn(c){
  const here=VC.room&&VC.room.id===c.id,occ=OCC[c.id]||[],viewing=S.vcv===c.id&&!S.home;
- return `<button class="ch vc ${here||viewing?'on':''}" data-vc="${c.id}" title="${here?'Open voice channel':'Join voice channel'}"><span aria-hidden="true">🔊</span>${esc(c.name)}${occ.length?`<span class="n vn">${occ.length}</span>`:''}</button>`+
+ return `<button class="ch vc ${here||viewing?'on':''}" data-vc="${c.id}" title="${here?'Open voice channel':'Join voice channel'}"><span aria-hidden="true">🔊</span>${esc(c.name)}${S.unread[c.id]?`<span class="n" title="New chat messages">💬 ${S.unread[c.id]}</span>`:''}${occ.length?`<span class="n vn">${occ.length}</span>`:''}</button>`+
  (occ.length?`<div class="vcp">${occ.map(m=>{const q=P[m.uid]||{},sh=m.uid===S.me.id?!!S.share:(m.sharing||STR.sharing.has(m.uid));return `<div class="vcu" data-u="${esc(m.uid)}"><span data-vu="${esc(m.uid)}" class="vav ${VC.speak[m.uid]?'speak':''}">${av(q,'s')}</span><span class="vun">${esc(nm(q))}</span>${sh?'<span class="livep">LIVE</span>':''}${m.clips?'<span title="Clips are on for this person">🎬</span>':''}${m.deaf?'<span title="Deafened">🙉</span>':m.muted?'<span title="Muted">🔇</span>':''}</div>`}).join('')}</div>`:'');
 }
 function vcBar(){
@@ -3815,10 +4003,17 @@ function vcRoute(){
  const st=stageEl(),main=document.querySelector('.main');
  const ch=S.vcv&&!S.home&&(S.chans[S.sel.s]||[]).find(c=>c.id===S.vcv);
  const dm=!ch&&S.home&&S.dmSel&&VC.room&&VC.room.kind==='dm'&&VC.room.id===S.dmSel;
- main.classList.toggle('vcmode',!!ch);document.body.classList.toggle('vcfull',!!ch);main.classList.toggle('dmcall',!!dm);
+ main.classList.toggle('vcmode',!!ch);document.body.classList.toggle('vcfull',!!ch);
+ const chat=!!(ch&&ch.chat_enabled&&S.vchat),vb=$('vchatBtn');
+ main.classList.toggle('vchat',chat);
+ if(vb){vb.hidden=!(ch&&ch.chat_enabled);vb.classList.toggle('on',chat);vb.title=chat?'Hide chat':'Show chat';vb.setAttribute('aria-label',vb.title);if(chat){S.vchatNew=0;markChatBtn()}}main.classList.toggle('dmcall',!!dm);
  st.hidden=!(ch||dm);
  if(ch){
   const n=(OCC[ch.id]||[]).length;
+  if(chat){
+   if(S.sel.c!==ch.id){S.sel.c=ch.id;S.unread[ch.id]=0;S.msgs=[];S.loading=true;S.jump=true;loadMsgs()}
+   renderStage();return false; // renderMsgs draws the chat next to the stage
+  }
   $('chn').textContent='🔊 '+ch.name;$('cht').textContent=n?n+' in voice':'Voice channel';$('inp').disabled=true;
   renderStage();return true;
  }
@@ -3962,6 +4157,328 @@ makeClip=async function(src){
 const _clipAddPrev=clipAdd;
 clipAdd=function(uid,stream){if(STR.noclip.has(uid))return;return _clipAddPrev(uid,stream)};
 
+/* =====================================================================
+   Kinetix 4: server Home page, role options, chat in voice channels,
+   message edit/delete and the Message Logger mod
+   ===================================================================== */
+
+/* ---------- permissions (display only; the database enforces them) ---------- */
+function myPerms(sid=S.sel.s){
+ const s=S.servers.find(x=>x.id===sid);if(!s||!S.me)return new Set();
+ if(s.owner_id===S.me.id)return new Set(['*']);
+ const mine=(R.mr[sid]||{})[S.me.id]||[],p=new Set();
+ (R.roles[sid]||[]).forEach(r=>{if(r.is_default||mine.includes(r.id))(r.permissions||[]).forEach(x=>p.add(x))});
+ if(p.has('administrator'))p.add('*');
+ return p;
+}
+const kxCan=(perm,sid)=>{const p=myPerms(sid);return p.has('*')||p.has(perm)};
+function ssCanTab(k,s){
+ if(s.owner_id===S.me.id)return true;
+ const c=x=>kxCan(x,s.id);
+ return ({overview:c('manage_server'),channels:c('manage_channels'),roles:c('manage_roles'),members:c('manage_roles')||c('kick_members')||c('manage_nicknames'),invites:c('create_invites')||c('manage_server'),danger:false})[k]||false;
+}
+
+/* ---------- role looks: gradient names, icons, role mentions ---------- */
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(c||'')&&!NOCOL.includes(String(c).toLowerCase());
+const colorRole=uid=>userRoles(uid).find(r=>okColor(r.color))||null;
+function roleNameStyle(r){if(!r||!okColor(r.color))return '';return r.color2&&okColor(r.color2)?`background:linear-gradient(90deg,${r.color},${r.color2});-webkit-background-clip:text;background-clip:text;color:transparent`:`color:${r.color}`}
+function nameStyle(uid,fb){if(S.home)return fb?`color:${esc(fb)}`:'';const r=colorRole(uid);return r?roleNameStyle(r):(fb&&/^#[0-9a-f]{3,8}$/i.test(fb)?`color:${fb}`:'')}
+function roleIcon(uid){if(S.home)return '';const r=userRoles(uid).find(x=>x.icon);return r?`<span class="ricon" title="${esc(r.name)}">${esc(r.icon)}</span>`:''}
+const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function mentionRoles(){if(S.home||!S.sel.s)return [];return (R.roles[S.sel.s]||[]).filter(r=>!r.is_default&&r.mentionable!==false&&r.name).sort((a,b)=>b.name.length-a.name.length)}
+function roleMentions(h,rk){
+ const rs=mentionRoles();if(!rs.length)return h;
+ return segs(h,x=>{rs.forEach(r=>{x=x.replace(new RegExp('@'+reEsc(esc(r.name))+'(?![\\w])','gi'),()=>'\u0002'+(rk.push(`<span class="mention role" style="--rc:${okColor(r.color)?r.color:'#ff5103'}">@${r.icon?esc(r.icon)+' ':''}${esc(r.name)}</span>`)-1)+'\u0002')});return x});
+}
+function mentionsMyRole(t){
+ if(!t||S.home||!S.me)return false;
+ const mine=userRoles(S.me.id).filter(r=>r.mentionable!==false);
+ return mine.some(r=>new RegExp('@'+reEsc(r.name)+'(?![\\w])','i').test(t));
+}
+
+/* ---------- server Home page ---------- */
+const HOME={act:{},actAt:{},seen:new Set()};
+function openServer(sid,joined){
+ const s=S.servers.find(x=>x.id===sid);if(!s)return;
+ const last=S.lastCh&&S.lastCh[sid];
+ if(!joined&&last&&(S.chans[sid]||[]).some(c=>c.id===last))return openChan(sid,last);
+ if(s.home_enabled!==false)return openSHome(sid);
+ return openChan(sid,first(sid));
+}
+function openSHome(sid){loadActivity(sid);return openChan(sid,null,true)}
+async function loadActivity(sid,force){
+ if(!force&&HOME.actAt[sid]&&Date.now()-HOME.actAt[sid]<30000)return;
+ HOME.actAt[sid]=Date.now();
+ const {data,error}=await sb.rpc('channel_activity',{p_sid:sid});if(error)return;
+ const m={};(data||[]).forEach(r=>{m[r.channel_id]=r.last_at});HOME.act[sid]=m;
+ if(S.shome&&S.sel.s===sid)renderMsgs(true);
+}
+function homeRoute(){
+ const on=!!(S.shome&&!S.home&&curSrv()&&curSrv().home_enabled!==false);
+ document.querySelector('.main').classList.toggle('shmode',on);
+ let el=$('shome');
+ if(!el){if(!on)return false;el=document.createElement('div');el.id='shome';el.className='shome';$('msgs').parentNode.insertBefore(el,$('msgs'));el.addEventListener('click',homeClick)}
+ el.hidden=!on;if(!on)return false;
+ const s=curSrv();$('chn').textContent='🏠 Home';$('cht').textContent=s.name;$('inp').disabled=true;
+ renderSHome(s,el);return true;
+}
+const agoShort=t=>{const s=(Date.now()-new Date(t))/1000;return s<300?'now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'};
+const initials=n=>esc((n||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
+function renderSHome(s,el){
+ const anim=!HOME.seen.has(s.id);HOME.seen.add(s.id);
+ const keep=el.scrollTop,chs=S.chans[s.id]||[],act=HOME.act[s.id]||{};
+ const members=S.members.length,online=S.members.filter(m=>liveStatus(m.user_id)!=='offline').length;
+ const bn=s.banner_url?cssUrl(s.banner_url):'';
+ const rules=s.rules_channel&&chs.find(c=>c.id===s.rules_channel),hello=chs.find(c=>c.id===s.hello_channel)||chs.find(c=>c.kind!=='voice');
+ const vcs=chs.filter(c=>c.kind==='voice'),live=vcs.filter(c=>(OCC[c.id]||[]).length);
+ const txt=chs.filter(c=>c.kind!=='voice'&&c.id!==s.rules_channel);
+ const picks=(R.roles[s.id]||[]).filter(r=>r.self_assign&&!r.is_default).sort((a,b)=>b.position-a.position),mine=(R.mr[s.id]||{})[S.me.id]||[];
+ const mng=SSTABS.some(([k])=>ssCanTab(k,s)&&k!=='invites');
+ el.innerHTML=`<div class="shw ${anim?'anim':''}" style="--sac:${esc(s.accent_color||'#ff5103')};--sbc:${esc(s.banner_color||s.accent_color||'#ff5103')}">
+ <div class="shban ${bn?'img':''}" ${bn?`style="background-image:${esc(bn)}"`:''}></div>
+ <div class="shhead">
+  <div class="shicon" ${s.icon_url?`style="background-image:${esc(cssUrl(s.icon_url))}"`:''}>${s.icon_url?'':initials(s.name)}</div>
+  <h1>${esc(s.name)}</h1>
+  ${s.description?`<p class="shdesc">${esc(s.description)}</p>`:''}
+  <div class="shstats"><span><b>${members.toLocaleString()}</b> member${members===1?'':'s'}</span><span><i class="dotg"></i><b>${online.toLocaleString()}</b> online</span>${live.length?`<span><i class="dotv"></i><b>${live.reduce((a,c)=>a+(OCC[c.id]||[]).length,0)}</b> in voice</span>`:''}</div>
+  ${s.welcome_text?`<div class="shwel">${fmt(s.welcome_text)}</div>`:''}
+  <div class="shbtns">${rules?`<button class="btn p" data-hgo="${rules.id}" type="button">📖 Read the rules</button>`:''}${hello?`<button class="btn ${rules?'g bd':'p'}" data-hhi="${hello.id}" type="button">👋 Say hi</button>`:''}<button class="btn g bd" data-hinv="1" type="button">🔗 Invite people</button>${mng?`<button class="btn g" data-hedit="1" type="button">✏️ Edit Home</button>`:''}</div>
+ </div>
+ ${s.about?`<section class="shcard"><h4>About</h4><div class="shabout">${fmt(s.about)}</div></section>`:''}
+ ${vcs.length?`<section class="shcard" id="shlive"><h4>${live.length?'<i class="dotg pulse"></i>Live now':'Voice channels'}</h4>${live.length?`<div class="shgrid two">${live.map(c=>{const occ=OCC[c.id]||[];return `<button class="shch live" data-hvc="${c.id}" type="button"><span class="shci">🔊</span><span class="shct"><b>${esc(c.name)}</b><small class="ok">${occ.length} in voice${occ.some(o=>o.sharing)?' · <span class="livep">LIVE</span>':''}</small></span><span class="shav">${occ.slice(0,4).map(o=>av(P[o.uid]||{},'s')).join('')}${occ.length>4?`<span class="shmore">+${occ.length-4}</span>`:''}</span></button>`}).join('')}</div>`:`<p class="mute small" style="margin:0 0 10px">Nobody is in voice right now. Jump in and others will see you here.</p><div class="shgrid">${vcs.slice(0,6).map(c=>`<button class="shch" data-hvc="${c.id}" type="button"><span class="shci">🔊</span><span class="shct"><b>${esc(c.name)}</b><small>${c.chat_enabled?'Voice + chat':'Voice'}</small></span><span class="sharr">›</span></button>`).join('')}</div>`}</section>`:''}
+ ${picks.length?`<section class="shcard"><h4>Pick your roles</h4><p class="mute small" style="margin:0 0 10px">Tap a role to add it to your profile in this server. Tap again to remove it.</p><div class="shroles">${picks.map(r=>`<button type="button" class="shrole ${mine.includes(r.id)?'on':''}" data-hrole="${r.id}" style="--rc:${okColor(r.color)?r.color:'#99a3c7'}"><span class="rdot" style="${r.color2&&okColor(r.color)?`background:linear-gradient(90deg,${r.color},${r.color2})`:''}"></span>${r.icon?esc(r.icon)+' ':''}${esc(r.name)}${mine.includes(r.id)?' ✓':''}</button>`).join('')}</div></section>`:''}
+ ${txt.length?`<section class="shcard"><h4>Channels</h4><div class="shgrid">${txt.slice(0,9).map(c=>{const t=act[c.id],u=S.unread[c.id]||0,fresh=t&&Date.now()-new Date(t)<300000;return `<button class="shch" data-hgo="${c.id}" type="button"><span class="shci">${c.kind==='announcement'?'📢':'#'}</span><span class="shct"><b>${esc(c.name)}</b><small class="${fresh?'ok':''}">${t?(fresh?'Active now':'Active '+agoShort(t)):(c.topic?esc(c.topic):'No messages yet')}</small></span>${u?`<span class="n">${u}</span>`:'<span class="sharr">›</span>'}</button>`}).join('')}</div></section>`:''}
+ </div>`;
+ el.scrollTop=keep;
+}
+async function homeClick(e){
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset,sid=S.sel.s;
+ if(d.hgo)return openChan(sid,d.hgo);
+ if(d.hhi){await openChan(sid,d.hhi);const i=$('inp');if(!i.value)i.value='👋 ';i.focus();i.setSelectionRange(i.value.length,i.value.length);return}
+ if(d.hinv)return makeInvite();
+ if(d.hedit)return openSS(sid,'overview');
+ if(d.hvc){const c=(S.chans[sid]||[]).find(x=>x.id===d.hvc);if(c)openVC(c);return}
+ if(d.hrole){
+  b.disabled=true;const {data,error}=await sb.rpc('toggle_self_role',{p_role:d.hrole});b.disabled=false;
+  if(error)return toast(dbErr(error));
+  const r=(R.roles[sid]||[]).find(x=>x.id===d.hrole);toast((data?'You now have ':'Removed ')+(r?r.name:'the role')+(data?'.':' from your roles.'));
+  await loadRoles(sid);renderMem();renderMsgs(true);
+ }
+}
+function sideTop(s){
+ if(s.home_enabled===false)return '';
+ const tip=s.rules_channel&&(S.chans[s.id]||[]).some(c=>c.id===s.rules_channel)&&!localStorage.getItem('kx_rtip_'+s.id);
+ return `<button class="ch shbtn ${S.shome?'on':''}" id="shomeBtn" type="button"><span aria-hidden="true">🏠</span>Home</button><button class="shinv" id="invite2" type="button">🔗 Invite people</button>${tip?`<div class="shtip" id="shtip"><button type="button" class="shtipb" data-rtip="1">📖 New here? Read the rules</button><button type="button" class="shtipx" data-rtipx="1" aria-label="Hide this tip">✕</button></div>`:''}`;
+}
+function sideTopClick(b){
+ if(b.id==='shomeBtn'){openSHome(S.sel.s);return true}
+ if(b.id==='invite2'){makeInvite();return true}
+ const s=curSrv();
+ if(b.dataset.rtip&&s){openChan(s.id,s.rules_channel);return true}
+ if(b.dataset.rtipx&&s){try{localStorage.setItem('kx_rtip_'+s.id,'1')}catch(e){}renderSide();return true}
+ return false;
+}
+/* keep Home numbers live */
+{const a=kxAfterMem;kxAfterMem=function(){a();if(S.shome&&!S.home)homeRoute()}}
+{let t=0;const a=kxAfterSide;kxAfterSide=function(){a();if(S.shome&&!S.home){clearTimeout(t);t=setTimeout(homeRoute,120)}}}
+
+/* ---------- chat in voice channels ---------- */
+try{S.vchat=localStorage.getItem('kx_vchat')==='1'}catch(e){S.vchat=false}
+$('vchatBtn').onclick=()=>{S.vchat=!S.vchat;S.vchatNew=0;try{localStorage.setItem('kx_vchat',S.vchat?'1':'0')}catch(e){}renderMsgs(true);if(S.vchat)setTimeout(()=>{const i=$('inp');if(i&&!i.disabled&&!MOBILE)i.focus()},50)};
+function markChatBtn(){const b=$('vchatBtn');if(!b)return;b.dataset.n=S.vchatNew||'';b.classList.toggle('has',!!S.vchatNew)}
+{const a=onMsg;onMsg=async function(r){await a(r);if(S.vcv&&!S.vchat&&r.channel_id===S.vcv&&S.me&&r.user_id!==S.me.id){S.vchatNew=(S.vchatNew||0)+1;markChatBtn()}}}
+
+/* ---------- edit and delete messages ---------- */
+function msgTools(m){
+ if(m.tmp)return '';
+ if(m.deleted)return `<button data-mlhide="${m.id}" aria-label="Remove from the message log" title="Remove from the message log">✕</button>`;
+ const own=m.user_id===S.me.id;let h='';
+ if(own)h+=`<button data-edit="${m.id}" aria-label="Edit message" title="Edit">✏️</button>`;
+ if(own||kxCan('manage_messages'))h+=`<button data-del="${m.id}" aria-label="Delete message" title="Delete (hold Shift to skip the question)">🗑️</button>`;
+ return h;
+}
+function msgExtra(m){
+ let h='';
+ if(m.edited_at&&!m.deleted){
+  const hist=mlogOn()&&MLOG.ed[m.id];
+  h+=`<div class="edt">${hist?`<button type="button" data-hist="${m.id}" title="Show what it said before">(edited · see ${hist.length===1?'old version':hist.length+' old versions'})</button>`:'(edited)'}</div>`;
+  if(hist&&S.histOpen&&S.histOpen.has(m.id))h+=`<div class="mhist">${hist.map(x=>`<div><time>${time(x.t)}</time><div>${fmt(x.c)}</div></div>`).join('')}</div>`;
+ }
+ if(m.deleted)h+=`<div class="deltag">🗑️ Deleted${m.deleted_at?' at '+time(m.deleted_at):''} · only you can see this (Message Logger)</div>`;
+ return h;
+}
+{const a=msgBody;msgBody=function(m){
+ if(S.editing&&S.editing.id===m.id)return `<div class="medit"><textarea id="medi" rows="1" maxlength="4000" aria-label="Edit message">${esc(S.editing.text)}</textarea><div class="mute small">Escape to <button type="button" data-ecancel="1">cancel</button> · Enter to <button type="button" data-esave="1">save</button></div></div>`+attHTML(m);
+ return a(m);
+}}
+{const a=renderMsgs;renderMsgs=function(k){a(k);if(S.editing){const t=$('medi');if(t&&document.activeElement!==t){t.focus();const n=t.value.length;t.setSelectionRange(n,n);t.style.height='auto';t.style.height=Math.min(300,t.scrollHeight)+'px'}}}}
+function startEdit(id){
+ const m=S.msgs.find(x=>x.id===id);if(!m||m.user_id!==S.me.id||m.tmp||m.deleted)return;
+ S.editing={id,text:m.content||''};renderMsgs(true);
+ const el=$('msgs').querySelector(`.m[data-mid="${id}"]`);if(el)el.scrollIntoView({block:'nearest'});
+}
+function cancelEdit(){S.editing=null;renderMsgs(true);const i=$('inp');if(i&&!MOBILE)i.focus()}
+async function saveEdit(){
+ const ed=S.editing;if(!ed)return;const m=S.msgs.find(x=>x.id===ed.id);
+ let t=ed.text.trim();for(const md of activeMods())if(md.send)t=md.send(t);
+ if(!m||t===(m.content||'').trim())return cancelEdit();
+ if(!t&&!(m.attachments||[]).length){S.editing=null;renderMsgs(true);return delMsg(m.id)}
+ const {data,error}=await sb.from('messages').update({content:t}).eq('id',m.id).select('content,edited_at').single();
+ if(error)return toast(dbErr(error));
+ m.content=data.content;m.edited_at=data.edited_at;cancelEdit();
+}
+async function delMsg(id,skip){
+ const m=S.msgs.find(x=>x.id===id);if(!m)return;
+ if(!skip&&!confirm(m.user_id===S.me.id?'Delete this message?':'Delete this message from '+memberName(m.user_id)+'?'))return;
+ const {error}=await sb.from('messages').delete().eq('id',id);
+ if(error)return toast(dbErr(error));
+ S.msgs=S.msgs.filter(x=>x.id!==id);renderMsgs(true);
+}
+function msgToolClick(e){
+ if(S.home)return false;
+ const b=e.target.closest('[data-edit],[data-del],[data-hist],[data-mlhide],[data-esave],[data-ecancel]');if(!b)return false;
+ const d=b.dataset;
+ if(d.edit)startEdit(+d.edit);
+ else if(d.del)delMsg(+d.del,e.shiftKey);
+ else if(d.hist){S.histOpen=S.histOpen||new Set();const id=+d.hist;S.histOpen.has(id)?S.histOpen.delete(id):S.histOpen.add(id);renderMsgs(true)}
+ else if(d.mlhide){const id=+d.mlhide;for(const c in MLOG.del)MLOG.del[c]=MLOG.del[c].filter(x=>x.id!==id);mlogSave();S.msgs=S.msgs.filter(x=>x.id!==id);renderMsgs(true)}
+ else if(d.esave)saveEdit();
+ else if(d.ecancel)cancelEdit();
+ return true;
+}
+document.addEventListener('input',e=>{if(e.target.id==='medi'&&S.editing){S.editing.text=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(300,e.target.scrollHeight)+'px'}});
+document.addEventListener('keydown',e=>{
+ if(e.target.id==='medi'){
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancelEdit()}
+  else if(e.key==='Enter'&&!e.shiftKey&&!MOBILE){e.preventDefault();saveEdit()}
+  return;
+ }
+ if(e.target.id==='inp'&&e.key==='ArrowUp'&&!e.target.value&&!S.home&&S.sel.c){
+  const m=[...S.msgs].reverse().find(x=>x.user_id===S.me.id&&!x.tmp&&!x.deleted);if(m){e.preventDefault();startEdit(m.id)}
+ }
+},true);
+function onMsgEdit(r){
+ if(!r||r.channel_id!==S.sel.c)return;
+ const m=S.msgs.find(x=>x.id===r.id);if(!m)return;
+ if(r.content!==m.content&&mlogOn()&&r.user_id!==S.me.id){(MLOG.ed[r.id]=MLOG.ed[r.id]||[]).push({c:m.content,t:m.edited_at||m.created_at});mlogSave()}
+ m.content=r.content;m.edited_at=r.edited_at;m.pinned=r.pinned;renderMsgs(true);
+}
+function onMsgDelete(o){
+ const id=o&&o.id;if(id==null)return;
+ const m=S.msgs.find(x=>x.id===+id);if(!m||m.deleted)return;
+ if(S.editing&&S.editing.id===m.id)S.editing=null;
+ if(mlogOn()&&m.user_id!==S.me.id){
+  m.deleted=true;m.deleted_at=new Date().toISOString();
+  (MLOG.del[m.channel_id]=MLOG.del[m.channel_id]||[]).push({id:m.id,channel_id:m.channel_id,user_id:m.user_id,content:m.content,attachments:m.attachments||[],created_at:m.created_at,edited_at:m.edited_at||null,deleted_at:m.deleted_at,reactions:[]});
+  mlogSave();
+ }else S.msgs=S.msgs.filter(x=>x.id!==m.id);
+ renderMsgs(true);
+}
+
+/* ---------- Message Logger mod ---------- */
+const MLK='kx_mlog';let MLOG={del:{},ed:{}};
+try{const o=JSON.parse(localStorage.getItem(MLK)||'{}');MLOG.del=o.del||{};MLOG.ed=o.ed||{}}catch(e){}
+const mlogOn=()=>kxOn('msglogger');
+function mlogSave(){
+ const all=[];for(const c in MLOG.del)MLOG.del[c].forEach(m=>all.push(m.id));
+ if(all.length>300){all.sort((a,b)=>a-b);const drop=new Set(all.slice(0,all.length-300));for(const c in MLOG.del){MLOG.del[c]=MLOG.del[c].filter(m=>!drop.has(m.id));if(!MLOG.del[c].length)delete MLOG.del[c]}}
+ const ek=Object.keys(MLOG.ed);if(ek.length>300)ek.sort((a,b)=>a-b).slice(0,ek.length-300).forEach(k=>delete MLOG.ed[k]);
+ try{localStorage.setItem(MLK,JSON.stringify(MLOG))}catch(e){}
+}
+function mlogMerge(cid,list){
+ if(!mlogOn())return list;
+ const lo=list.length?list[0].id:-Infinity,d=(MLOG.del[cid]||[]).filter(m=>m.id>=lo&&!list.some(x=>x.id===m.id));
+ return d.length?list.concat(d.map(m=>Object.assign({},m,{deleted:true}))).sort((a,b)=>a.id-b.id):list;
+}
+MODS.push({id:'msglogger',name:'Message Logger',cat:'Utility',def:false,desc:'Keeps messages that other people delete (shown in red) and the old text of edited messages (click “edited”). Saved only on this device, up to 300 messages. Type /clearlog to empty it.'});
+{const a=kxCommand;kxCommand=function(t){
+ const c=String(t||'').trim().toLowerCase();
+ if(c==='/clearlog'){MLOG={del:{},ed:{}};mlogSave();S.msgs=S.msgs.filter(m=>!m.deleted);renderMsgs(true);toast('Message log cleared.');return true}
+ return a(t);
+}}
+
+/* ---------- server settings: roles ---------- */
+const RPERMS=[
+ {k:'administrator',l:'Administrator',d:'Every permission. Only give this to people you really trust.',big:1,nodef:1},
+ {k:'manage_server',l:'Manage server',d:'Change the server name, icon, banner and Home page.',big:1,nodef:1},
+ {k:'manage_roles',l:'Manage roles',d:'Create and edit roles and give them to members.',big:1,nodef:1},
+ {k:'manage_channels',l:'Manage channels',d:'Create, edit, reorder and delete channels and categories.',nodef:1},
+ {k:'manage_messages',l:'Manage messages',d:'Delete other people’s messages.',nodef:1},
+ {k:'kick_members',l:'Kick members',d:'Remove people from the server. They can come back with an invite.',nodef:1},
+ {k:'manage_nicknames',l:'Manage nicknames',d:'Change other members’ nicknames.',nodef:1},
+ {k:'create_invites',l:'Create invites',d:'Make invite codes for this server.'},
+ {k:'send_messages',l:'Send messages',d:'Write in text channels and voice channel chats.'},
+ {k:'add_reactions',l:'Add reactions',d:'React to messages with emoji.'},
+ {k:'change_nickname',l:'Change own nickname',d:'Set their own nickname in this server.'}
+];
+const RISKY=new Set(RPERMS.filter(p=>p.nodef).map(p=>p.k));
+const ROLEICONS=['⭐','🔥','🛡️','🎮','🎨','🎵','👑','💎','🤖','🐱','🌟','🏆','❤️','👻'];
+ssRoles=async function(el){
+ const sid=SS.sid;await loadRoles(sid);
+ const all=(R.roles[sid]||[]),rs=all.filter(r=>!r.is_default).sort((a,b)=>b.position-a.position),ev=all.find(r=>r.is_default);
+ if(!SS.role||!all.some(r=>r.id===SS.role))SS.role=(rs[0]||ev||{}).id||null;
+ el.innerHTML=`<h2>Roles</h2><p class="mute">Roles color names, group the member list and decide what people can do. Higher roles show first. Give roles to people in the Members tab, automatically when they join, or let members pick them on the Home page.</p><div class="rled"><div class="rlist" id="rlist"></div><div class="rpane" id="rpane"></div></div>`;
+ drawRoleList();drawRolePane();
+};
+function drawRoleList(){
+ const sid=SS.sid,el=$('rlist');if(!el)return;
+ const all=(R.roles[sid]||[]),rs=all.filter(r=>!r.is_default).sort((a,b)=>b.position-a.position),ev=all.find(r=>r.is_default),mr=R.mr[sid]||{},cnt=id=>Object.values(mr).filter(a=>a.includes(id)).length;
+ el.innerHTML=`<button class="btn p" data-a="newrole" type="button">+ Create role</button>`+rs.map((r,i)=>`<div class="rli ${r.id===SS.role?'on':''}" data-rsel="${r.id}" tabindex="0" role="button"><span class="rdot" style="background:${okColor(r.color)?(r.color2&&okColor(r.color2)?`linear-gradient(135deg,${r.color},${r.color2})`:r.color):'#99a3c7'}"></span><span class="rlin">${r.icon?esc(r.icon)+' ':''}${esc(r.name)}</span><span class="rtags">${r.auto_assign?'<i title="Given automatically">⚡</i>':''}${r.self_assign?'<i title="Members can pick it">👆</i>':''}</span><small>${cnt(r.id)}</small><span class="ssmv"><button data-rm="${r.id}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">▲</button><button data-rm="${r.id}" data-d="1" ${i<rs.length-1?'':'disabled'} aria-label="Move down">▼</button></span></div>`).join('')+(ev?`<div class="rli ev ${ev.id===SS.role?'on':''}" data-rsel="${ev.id}" tabindex="0" role="button"><span class="rdot"></span><span class="rlin">@everyone</span><small>all</small></div>`:'');
+}
+function drawRolePane(){
+ const sid=SS.sid,p=$('rpane');if(!p)return;
+ const r=(R.roles[sid]||[]).find(x=>x.id===SS.role);
+ if(!r){p.innerHTML='<p class="mute">Create a role to get started.</p>';return}
+ const def=r.is_default,perms=new Set(r.permissions||[]),risky=[...perms].some(x=>RISKY.has(x));
+ const tog=(k,l,d,dis)=>`<label class="rtog ${dis?'dis':''}"><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span><input type="checkbox" class="rsw" data-rf="${k}" ${r[k]?'checked':''} ${dis?'disabled':''}></label>`;
+ p.innerHTML=(def?`<h3 class="rph">@everyone</h3><p class="mute small">These permissions apply to every member of the server, on top of their other roles.</p>`:`
+ <div class="rprev"><span class="mute small">Preview</span><div class="rprevm">${av(S.me,'s')}<span class="rprevn" id="rprevn" style="${roleNameStyle(r)}">${esc(memberName(S.me.id))}</span><span class="ricon" id="rprevi">${esc(r.icon||'')}</span></div></div>
+ <label for="rnm">Role name</label><input id="rnm" class="asr" data-rname="1" value="${esc(r.name)}" maxlength="32">
+ <div class="two"><div><label>Color</label><div class="rcols"><input type="color" class="ssclr sm" data-rcol="color" value="${okColor(r.color)?r.color:'#99a3c7'}" aria-label="Role color"><input type="color" class="ssclr sm" data-rcol="color2" value="${okColor(r.color2)?r.color2:'#ffb800'}" ${r.color2?'':'disabled'} aria-label="Second gradient color"><label class="chk2 sm"><input type="checkbox" data-rgrad="1" ${r.color2?'checked':''}><span>Gradient</span></label></div></div>
+ <div><label for="ric">Icon <span class="mute" style="font-weight:400">(emoji next to names)</span></label><div class="rcols"><input id="ric" class="asr ricin" data-ricon="1" value="${esc(r.icon||'')}" maxlength="8" placeholder="none"></div><div class="ricq">${ROLEICONS.map(x=>`<button type="button" data-rq="${x}" aria-label="Use ${x}">${x}</button>`).join('')}<button type="button" data-rq="" class="rqx">none</button></div></div></div>
+ <h3 class="rph">Display</h3>${tog('hoist','Show separately in the member list','People with this role get their own group, like “Moderators — 3”.')}${tog('mentionable','Anyone can @mention this role','Typing @'+esc(r.name)+' highlights the message for everyone with this role.')}
+ <h3 class="rph">Joining</h3>${tog('auto_assign','Give automatically to new members','Everyone who joins the server gets this role right away.',risky)}${r.auto_assign?`<button class="btn g bd rgall" data-rgall="${r.id}" type="button">Give to everyone who is already here</button>`:''}${tog('self_assign','Members can pick this role themselves','Shown on the server Home page under “Pick your roles”.',risky)}${risky?'<p class="mute small rnote">Roles with moderator permissions can’t be given automatically or picked by members.</p>':''}`)+
+ `<h3 class="rph">Permissions</h3>`+RPERMS.filter(x=>!def||!x.nodef).map(x=>`<label class="rtog ${x.big?'big':''}"><span><b>${x.l}</b><small>${x.d}</small></span><input type="checkbox" class="rsw" data-rp="${x.k}" ${perms.has(x.k)?'checked':''} ${!def&&(r.auto_assign||r.self_assign)&&RISKY.has(x.k)?'disabled title="Turn off automatic and pick-yourself first"':''}></label>`).join('')+
+ (def?'':`<div class="rdz"><button class="dng ssdel" data-rd="${r.id}" type="button">Delete role</button></div>`);
+}
+async function roleUpd(patch,el,full){
+ const sid=SS.sid,id=SS.role;if(el)el.classList.add('saving');
+ const {error}=await sb.from('roles').update(patch).eq('id',id);
+ if(el)el.classList.remove('saving');
+ if(error){toast(dbErr(error));await loadRoles(sid);drawRolePane();return false}
+ await loadRoles(sid);if(S.sel.s===sid){renderMem();renderMsgs(true)}
+ drawRoleList();if(full)drawRolePane();else rolePreview();
+ if(el){el.classList.add('saved');setTimeout(()=>el.classList.remove('saved'),900)}
+ return true;
+}
+function rolePreview(){const r=(R.roles[SS.sid]||[]).find(x=>x.id===SS.role),n=$('rprevn'),i=$('rprevi');if(!r||!n)return;n.setAttribute('style',roleNameStyle(r));i.textContent=r.icon||''}
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('#ss'))return;
+ const sel=e.target.closest('[data-rsel]');
+ if(sel&&!e.target.closest('button')){SS.role=sel.dataset.rsel;drawRoleList();drawRolePane();return}
+ const q=e.target.closest('[data-rq]');
+ if(q){const v=q.dataset.rq;$('ric').value=v;return roleUpd({icon:v},$('ric'))}
+ const ga=e.target.closest('[data-rgall]');
+ if(ga){ga.disabled=true;const {data,error}=await sb.rpc('give_role_to_all',{p_role:ga.dataset.rgall});ga.disabled=false;if(error)return toast(dbErr(error));await loadRoles(SS.sid);drawRoleList();if(S.sel.s===SS.sid){renderMem();renderMsgs(true)}return toast(data?'Given to '+data+' member'+(data===1?'':'s')+'.':'Everyone already has it.')}
+});
+document.addEventListener('keydown',e=>{const sel=e.target.closest&&e.target.closest('#ss [data-rsel]');if(sel&&(e.key==='Enter'||e.key===' ')&&e.target===sel){e.preventDefault();SS.role=sel.dataset.rsel;drawRoleList();drawRolePane()}});
+document.addEventListener('change',async e=>{
+ const t=e.target;if(!t.closest||!t.closest('#rpane'))return;
+ const r=(R.roles[SS.sid]||[]).find(x=>x.id===SS.role);if(!r)return;const d=t.dataset;
+ if(d.rname)return roleUpd({name:t.value.trim().slice(0,32)||'role'},t);
+ if(d.ricon)return roleUpd({icon:[...t.value.trim()].slice(0,4).join('')},t);
+ if(d.rcol)return roleUpd({[d.rcol]:t.value},t);
+ if(d.rgrad){const on=t.checked;const c2=document.querySelector('#rpane [data-rcol="color2"]');c2.disabled=!on;return roleUpd({color2:on?c2.value:null},t)}
+ if(d.rf){if(t.checked&&(d.rf==='auto_assign'||d.rf==='self_assign')&&(r.permissions||[]).some(x=>RISKY.has(x))){t.checked=false;return toast('Remove the moderator permissions from this role first.')}return roleUpd({[d.rf]:t.checked},t,true)}
+ if(d.rp){
+  const set=new Set(r.permissions||[]);t.checked?set.add(d.rp):set.delete(d.rp);
+  if(t.checked&&d.rp==='administrator'&&!confirm('Administrator gives every permission in this server. Continue?')){t.checked=false;return}
+  return roleUpd({permissions:[...set]},t,true);
+ }
+});
+/* role chips in the Members tab show icons */
+{const a=drawSSMembers;drawSSMembers=function(){a();const sid=SS.sid;document.querySelectorAll('#ssml [data-gr]').forEach(b=>{const r=(R.roles[sid]||[]).find(x=>x.id===b.dataset.gr);if(r&&r.icon&&!b.dataset.ic){b.dataset.ic=1;b.insertAdjacentText('afterbegin',r.icon+' ')}})}}
+
 /* =================== Kinetix mobile: drawers, swipes, long-press, back button =================== */
 (function(){
  const B=document.body,main=document.querySelector('.main');
@@ -4060,7 +4577,10 @@ sb.auth.onAuthStateChange((ev,sess)=>{
  if(sess&&sess.user){if(!S.me||S.me.id!==sess.user.id)setTimeout(()=>start(sess.user),0)}
  else if(S.me)setTimeout(stop,0);
 });
-$('auth').hidden=false;setMode('login');
+setMode('login');
+/* loading screen: the login screen only shows when there is really no session */
+sb.auth.getSession().then(({data})=>{if(!(data&&data.session)&&!S.me){$('auth').hidden=false;bootDone()}}).catch(()=>{if(!S.me){$('auth').hidden=false;bootDone()}});
+setTimeout(()=>{if(!BOOT.done){$('boott').textContent='Still connecting… check your internet connection.';$('bootretry').hidden=false}},10000);
 if(location.hash==='#signup')setMode('signup');
 
 </script>

@@ -116,10 +116,10 @@ async function loadServers(){
 }
 async function loadMsgs(keep){
  const cid=S.sel.c;if(!cid)return;
- const {data,error}=await sb.from('messages').select('id,channel_id,user_id,content,attachments,created_at,reactions(emoji,user_id)').eq('channel_id',cid).order('id',{ascending:false}).limit(100);
+ const {data,error}=await sb.from('messages').select('id,channel_id,user_id,content,attachments,created_at,edited_at,reactions(emoji,user_id)').eq('channel_id',cid).order('id',{ascending:false}).limit(100);
  if(error){S.loading=false;renderMsgs(true);return note(error.message)}
  if(S.sel.c!==cid)return;
- S.msgs=(data||[]).reverse();await Promise.all([ensureP(S.msgs.map(m=>m.user_id)),ensureAtts(S.msgs)]);if(S.sel.c!==cid)return;S.rendered=new Set(S.msgs.map(m=>m.id));S.loading=false;renderMsgs(keep);
+ S.msgs=mlogMerge(cid,(data||[]).reverse());await Promise.all([ensureP(S.msgs.map(m=>m.user_id)),ensureAtts(S.msgs)]);if(S.sel.c!==cid)return;S.rendered=new Set(S.msgs.map(m=>m.id));S.loading=false;renderMsgs(keep);
 }
 async function loadMembers(){
  const sid=S.sel.s;if(!sid)return;
@@ -127,8 +127,8 @@ async function loadMembers(){
  S.perm=S.perm||{};const was=S.perm[sid];S.perm[sid]=!pr.error&&pr.data===true;if(was!==S.perm[sid]&&S.sel.s===sid&&!S.home)renderSide();
  S.members=data||[];await Promise.all([ensureP(S.members.map(m=>m.user_id)),loadRoles(sid)]);if(S.sel.s!==sid)return;renderMem();renderMsgs(true);
 }
-async function openChan(sid,cid){
- S.home=false;S.dmSel=null;S.vcv=null;document.body.classList.remove('home');
+async function openChan(sid,cid,home){
+ S.home=false;S.dmSel=null;S.vcv=null;S.shome=!!home;S.lastCh=S.lastCh||{};if(cid)S.lastCh[sid]=cid;document.body.classList.remove('home');
  S.sel={s:sid,c:cid||null};if(cid)S.unread[cid]=0;S.msgs=[];S.members=[];S.loading=!!cid;S.jump=true;
  ensureVcCh(sid);pruneVcChs(sid);
  const chg=S.lastSid!==sid;S.lastSid=sid;
@@ -149,6 +149,8 @@ function subscribe(){
  if(S.rt)return;
  S.rt=sb.channel('kx')
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>onMsg(p.new))
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},p=>onMsgEdit(p.new))
+  .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>onMsgDelete(p.old))
   .on('postgres_changes',{event:'*',schema:'public',table:'reactions'},()=>{if(S.sel.c)loadMsgs(true)})
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles'},p=>{P[p.new.id]=p.new;if(S.me&&p.new.id===S.me.id)S.me=p.new;renderSide();renderMem();renderMsgs(true)})
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'dm_messages'},p=>onDM(p.new))
@@ -186,30 +188,30 @@ function renderSide(){
   const items=chs.filter(c=>c.category_id===k.id),closed=!!col[k.id],un=items.reduce((a,c)=>a+(S.unread[c.id]||0),0);
   list+=`<div class="catrow"><button class="cat" data-k="${k.id}" aria-expanded="${!closed}"><span aria-hidden="true">${closed?'\u25b8':'\u25be'}</span> ${esc(k.name)}${closed&&un?`<span class="n">${un}</span>`:''}</button>${canMng?`<button class="ico sm hov" data-addc="${k.id}" aria-label="Create channel in ${esc(k.name)}" title="Create channel">+</button>`:''}</div>`+items.filter(c=>!closed||c.id===S.sel.c).map(chBtn).join('');
  });
- $('side').innerHTML=srvHeader(s)+`<div class="chs">${list}${canMng?'<button class="ch addcat" id="addCat">+ Add category</button>':''}</div>${meBar()}`;
+ $('side').innerHTML=srvHeader(s)+`<div class="chs">${sideTop(s)}${list}${canMng?'<button class="ch addcat" id="addCat">+ Add category</button>':''}</div>${meBar()}`;
  const nsc=$('side').querySelector('.chs');if(nsc)nsc.scrollTop=keepTop;kxAfterSide();
 }
 function renderMem(){
  if(S.home||!curSrv()){$('mem').innerHTML='';return}
  const ms=[...S.members],groups=new Map(),off=[];
- const roles=(R.roles[S.sel.s]||[]).filter(r=>!r.is_default).sort((a,b)=>b.position-a.position);
+ const roles=(R.roles[S.sel.s]||[]).filter(r=>!r.is_default&&r.hoist!==false).sort((a,b)=>b.position-a.position);
  ms.sort((a,b)=>nm(P[a.user_id]).localeCompare(nm(P[b.user_id])));
  ms.forEach(m=>{
   if(liveStatus(m.user_id)==='offline')return off.push(m);
-  const top=topRole(m.user_id),k=top?top.id:'_on';
+  const top=userRoles(m.user_id).find(r=>r.hoist!==false),k=top?top.id:'_on';
   if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);
  });
  const row=(m,i)=>{const p=P[m.user_id]||{},k=liveStatus(m.user_id),st=STAT[k],col=nameColor(m.user_id);
-  return `<div class="mm ${k==='offline'?'off':''}" data-u="${esc(m.user_id)}" style="--i:${Math.min(i,20)}"><div class="av s ${p.avatar_shape||''}" style="background:${avBg(p)};position:relative">${p.avatar_url?'':esc(nm(p)[0].toUpperCase())}<span class="st" style="background:${st[1]}"></span></div><span class="mmn" ${col?`style="color:${esc(col)}"`:''}>${esc(m.nickname||nm(p))}</span>${curSrv().owner_id===m.user_id?'<span class="crown" title="Server owner">👑</span>':''}</div>`};
+  return `<div class="mm ${k==='offline'?'off':''}" data-u="${esc(m.user_id)}" style="--i:${Math.min(i,20)}"><div class="av s ${p.avatar_shape||''}" style="background:${avBg(p)};position:relative">${p.avatar_url?'':esc(nm(p)[0].toUpperCase())}<span class="st" style="background:${st[1]}"></span></div><span class="mmn" style="${nameStyle(m.user_id)}">${esc(m.nickname||nm(p))}</span>${roleIcon(m.user_id)}${curSrv().owner_id===m.user_id?'<span class="crown" title="Server owner">👑</span>':''}</div>`};
  let h='',i=0;
- roles.forEach(r=>{const g=groups.get(r.id);if(g)h+=`<h3>${esc(r.name)} — ${g.length}</h3>`+g.map(m=>row(m,i++)).join('')});
+ roles.forEach(r=>{const g=groups.get(r.id);if(g)h+=`<h3>${r.icon?esc(r.icon)+' ':''}${esc(r.name)} — ${g.length}</h3>`+g.map(m=>row(m,i++)).join('')});
  const on=groups.get('_on');if(on)h+=`<h3>Online — ${on.length}</h3>`+on.map(m=>row(m,i++)).join('');
  if(off.length)h+=`<h3>Offline — ${off.length}</h3>`+off.map(m=>row(m,i++)).join('');
  $('mem').innerHTML=h;kxAfterMem();
 }
 function renderMsgs(keep){
  $('callBtn').hidden=!(S.home&&S.dmSel);
- if(vcRoute())return;
+ const hr=homeRoute();if(vcRoute()||hr)return;
  if(S.home){S.dmSel?renderDM(keep):renderHomeMain();return}
  const c=curChan(),el=$('msgs');
  if(!c){
@@ -218,17 +220,17 @@ function renderMsgs(keep){
   $('inp').placeholder=has?'No channels yet':'Create a server to start chatting';
   el.innerHTML=`<div class="welcome"><h1>${has?'No channels yet':'Welcome to Kinetix'}</h1><p>${has?'Create a channel with the + button.':'Create a server or join one with an invite code.'}</p>${has?'':'<p style="margin-top:14px"><button class="btn p" data-new="1">Create a server</button></p>'}</div>`;return;
  }
- $('inp').disabled=false;$('chn').textContent='# '+c.name;$('cht').textContent=c.topic;$('inp').placeholder='Message #'+c.name;
+ const cp=c.kind==='voice'?'\ud83d\udd0a ':'#';$('inp').disabled=false;$('chn').textContent=(c.kind==='voice'?cp:'# ')+c.name;$('cht').textContent=c.kind==='voice'?(((OCC[c.id]||[]).length||'Nobody')+' in voice'):c.topic;$('inp').placeholder='Message '+cp+c.name;
  if(S.loading&&!S.msgs.length){el.innerHTML=skel();return}
  const near=el.scrollHeight-el.scrollTop-el.clientHeight<160;
  const re=new RegExp('@'+S.me.username.replace(/\W/g,'\\$&')+'\\b','i');
- const sv=curSrv()||{};S.wSeen=S.wSeen||new Set();const wNew=!S.wSeen.has(c.id);let h=`<div class="welcome ${wNew?'anim':''}"><div class="wico">#</div><h1>Welcome to #${esc(c.name)}!</h1><p>This is the start of #${esc(c.name)}. ${esc(c.topic)}</p>${sv.welcome_text?`<div class="wmsg">${fmt(sv.welcome_text)}</div>`:''}</div>`,prev=null;S.rxNext={};
+ const sv=curSrv()||{};S.wSeen=S.wSeen||new Set();const wNew=!S.wSeen.has(c.id);let h=`<div class="welcome ${wNew?'anim':''}"><div class="wico">${c.kind==='voice'?'\ud83d\udd0a':'#'}</div><h1>Welcome to ${cp}${esc(c.name)}!</h1><p>This is the start of ${cp}${esc(c.name)}. ${c.kind==='voice'?'Messages here stay with the voice channel.':esc(c.topic)}</p>${sv.welcome_text?`<div class="wmsg">${fmt(sv.welcome_text)}</div>`:''}</div>`,prev=null;S.rxNext={};
  S.msgs.forEach(m=>{
   const p=P[m.user_id]||{},first=!prev||prev.user_id!==m.user_id||new Date(m.created_at)-new Date(prev.created_at)>300000;prev=m;
   const g={};(m.reactions||[]).forEach(r=>(g[r.emoji]=g[r.emoji]||[]).push(r.user_id));
   const rxe=Object.entries(g).map(([e,u])=>{const k=m.id+'|'+e,bump=S.rxPrev&&k in S.rxPrev&&S.rxPrev[k]!==u.length;S.rxNext[k]=u.length;return `<button class="${u.includes(S.me.id)?'mine':''} ${bump?'bump':''} ${S.rxPrev&&!(k in S.rxPrev)&&S.rendered.has(m.id)?'pop':''}" data-r="${m.id}" data-e="${esc(e)}">${esc(e)} <b>${u.length}</b></button>`}).join('');
-  const ment=m.user_id!==S.me.id&&re.test(m.content),fresh=!S.rendered.has(m.id),ncol=nameColor(m.user_id)||p.accent_color||'inherit';
-  h+=`<div class="m ${first?'first':''} ${ment?'ment':''} ${fresh?'fresh':''} ${m.tmp?'tmp':''}" data-mid="${m.id}">${first?av(p):`<div class="gut">${time(m.created_at)}</div>`}<div><div>${first?`<span class="h" data-u="${esc(m.user_id)}" style="color:${esc(ncol)}">${esc(memberName(m.user_id))}${SR[m.user_id]?`<span class="stag mini s-${SR[m.user_id]}">${ROLEL[SR[m.user_id]]}</span>`:''}<time>${time(m.created_at)}</time></span>`:''}</div>${msgBody(m)}${rxe?`<div class="rx">${rxe}</div>`:''}${m.tmp?'':qrRow(m.id)}</div>${m.tmp?'':`<div class="mt"><button data-rxm="${m.id}" aria-label="Add reaction" title="Add reaction">\ud83d\ude00</button>${m.user_id!==S.me.id?`<button data-rep="${m.id}" aria-label="Report message" title="Report message">\u2691</button>`:''}</div>`}</div>`;
+  const ment=m.user_id!==S.me.id&&(re.test(m.content)||mentionsMyRole(m.content)),fresh=!S.rendered.has(m.id);
+  h+=`<div class="m ${first?'first':''} ${ment?'ment':''} ${fresh?'fresh':''} ${m.tmp?'tmp':''} ${m.deleted?'mdel':''}" data-mid="${m.id}">${first?av(p):`<div class="gut">${time(m.created_at)}</div>`}<div><div>${first?`<span class="h" data-u="${esc(m.user_id)}"><span class="hn" style="${nameStyle(m.user_id,p.accent_color)}">${esc(memberName(m.user_id))}</span>${roleIcon(m.user_id)}${SR[m.user_id]?`<span class="stag mini s-${SR[m.user_id]}">${ROLEL[SR[m.user_id]]}</span>`:''}<time>${time(m.created_at)}</time></span>`:''}</div>${msgBody(m)}${msgExtra(m)}${rxe?`<div class="rx">${rxe}</div>`:''}${m.tmp?'':qrRow(m.id)}</div>${m.tmp?'':`<div class="mt"><button data-rxm="${m.id}" aria-label="Add reaction" title="Add reaction">\ud83d\ude00</button>${msgTools(m)}${m.user_id!==S.me.id?`<button data-rep="${m.id}" aria-label="Report message" title="Report message">\u2691</button>`:''}</div>`}</div>`;
  });
  el.innerHTML=h;fillAtts(el);S.wSeen.add(c.id);S.msgs.forEach(m=>S.rendered.add(m.id));S.rxPrev=S.rxNext;if(hvId){const he=el.querySelector(`.m[data-mid="${hvId}"]`);if(he&&holdId===hvId)he.classList.add('hold','instant')}
  if(S.jump||(!keep&&near))el.scrollTo({top:el.scrollHeight,behavior:S.jump?'auto':'smooth'});
@@ -238,8 +240,8 @@ const renderAll=()=>{renderRail();renderSide();renderMem();renderMsgs()};
 
 /* ---------- actions ---------- */
 let cb;
-function ask(title,ph,fn,ok='Create',kind=false){cb=fn;$('dt').textContent=title;$('di').placeholder=ph;$('di').value='';$('dok').textContent=ok;$('dkind').hidden=!kind;if(kind)setKind('text');$('dlg').showModal();$('di').focus()}
-function setKind(k){pendKind=k;[...$('dkind').children].forEach(b=>b.classList.toggle('on',b.dataset.v===k))}
+function ask(title,ph,fn,ok='Create',kind=false){cb=fn;$('dt').textContent=title;$('di').placeholder=ph;$('di').value='';$('dok').textContent=ok;$('dkind').hidden=!kind;$('dvchat').hidden=true;if(kind)setKind('text');$('dlg').showModal();$('di').focus()}
+function setKind(k){pendKind=k;[...$('dkind').children].forEach(b=>b.classList.toggle('on',b.dataset.v===k));$('dvchat').hidden=k!=='voice'}
 $('dkind').onclick=e=>{const b=e.target.closest('[data-v]');if(b){setKind(b.dataset.v);$('di').focus()}};
 const done=()=>{const v=$('di').value.trim();if(v){$('dlg').close();cb(v)}};
 $('dok').onclick=done;$('di').onkeydown=e=>{if(e.key==='Enter')done()};$('dc').onclick=()=>$('dlg').close();
@@ -331,11 +333,11 @@ $('csn').onkeydown=e=>{if(e.key==='Enter')submitCreate()};
 async function joinServer(code){
  const {data,error}=await sb.rpc('join_server',{p_code:code});
  if(error)return note(error.message);
- await loadServers();openChan(data,first(data));
+ await loadServers();openServer(data,true);
 }
 async function createChannel(v){
  const name=v.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||'new-channel';
- const {data,error}=await sb.from('channels').insert({server_id:S.sel.s,name,category_id:pendCat||null,kind:pendKind||'text'}).select().single();
+ const {data,error}=await sb.from('channels').insert({server_id:S.sel.s,name,category_id:pendCat||null,kind:pendKind||'text',chat_enabled:pendKind==='voice'&&$('dvchatc').checked}).select().single();
  if(error)return note(error.message);
  await loadServers();if(data.kind==='voice')renderAll();else openChan(S.sel.s,data.id);
 }
@@ -353,7 +355,7 @@ async function makeInvite(){
 $('rail').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='homeBtn')openHome();
- else if(b.dataset.s)openChan(b.dataset.s,first(b.dataset.s));
+ else if(b.dataset.s)openServer(b.dataset.s);
  else if(b.id==='addS')openCreate();
  else if(b.id==='joinS')ask('Join a server','Invite code',joinServer,'Join');
  else if(b.id==='adminBtn')openAdmin();
@@ -368,6 +370,7 @@ $('side').onclick=e=>{
  if(b.id==='vcm')return toggleMute();if(b.id==='vcc')return makeClip('button');if(b.id==='vcd')return toggleDeaf();if(b.id==='vcl')return leaveCall();
  if(b.dataset.vc){const c=(S.chans[S.sel.s]||[]).find(x=>x.id===b.dataset.vc);if(c)openVC(c);return}
  if(S.home){if(b.dataset.dm)openDM(b.dataset.dm);else if(b.id==='frTab'){S.dmSel=null;if(S.ftab==='find')S.ftab='online';renderAll();swapAnim()}else if(b.id==='frFind'){S.dmSel=null;S.ftab='find';renderAll();swapAnim()}else if(b.id==='gear')openSettings();else if(b.id==='inboxBtn')openInbox();else if(b.dataset.pin)togglePin(b.dataset.pin);return}
+ if(sideTopClick(b))return;
  if(b.dataset.c)openChan(S.sel.s,b.dataset.c);
  else if(b.id==='gear')openSettings();
  else if(b.id==='inboxBtn')openInbox();
@@ -380,6 +383,7 @@ $('side').onclick=e=>{
 };
 $('menu').onclick=()=>document.body.classList.toggle('nav');
 $('msgs').onclick=e=>{
+ if(msgToolClick(e))return;
  if(S.home){
   if(!S.dmSel){
    const b=e.target.closest('button');
@@ -626,25 +630,30 @@ async function start(user){
  if(starting||(S.me&&S.me.id===user.id))return;starting=true;
  try{await start2(user)}finally{starting=false}
 }
+const BOOT={done:false};
+function bootDone(){if(BOOT.done)return;BOOT.done=true;const b=$('boot');if(!b)return;b.classList.add('out');setTimeout(()=>b.remove(),700)}
 async function start2(user){
+ $('boott').textContent='Signing you in\u2026';
  const {data}=await sb.from('profiles').select('*').eq('id',user.id).single();
- if(!data){await sb.auth.signOut();return}
+ if(!data){await sb.auth.signOut();$('auth').hidden=false;bootDone();return}
  S.me=data;P[data.id]=data;
  await loadBadges([data.id]);
  {const {data:lv}=await sb.rpc('staff_level');S.level=lv||0;S.admin=S.level>=1}
+ $('boott').textContent='Loading your servers\u2026';
  await loadServers();
  $('ap').value='';$('auth').hidden=true;$('app').hidden=false;
  subscribe();
  startPresence();startInbox();pollReview();checkUpdate();loadFriends();loadDMs().then(()=>renderRail());
  if(!S.revTimer)S.revTimer=setInterval(()=>{pollReview();checkUpdate()},20000);
  const s=S.servers[0];
- if(s)openChan(s.id,first(s.id));else renderAll();
+ const ready=s?openServer(s.id):(renderAll(),null);
+ await Promise.race([ready,new Promise(r=>setTimeout(r,1500))]);bootDone();
 }
 function stop(){
  if(S.rt){sb.removeChannel(S.rt);S.rt=null}
  if(S.revTimer){clearInterval(S.revTimer);S.revTimer=null}
  Object.assign(S,{me:null,admin:false,level:0,servers:[],chans:{},sel:{s:null,c:null},msgs:[],members:[],unread:{}});vcTeardown();stopPresence();$('adm').hidden=true;SCR.review=SCR.ban=null;renderScreens();document.body.classList.remove('home');Object.assign(S,{home:false,dms:[],dmSel:null,dmMsgs:[],dmUnread:0,fr:{acc:[],inc:[],out:[]}});
- $('app').hidden=true;$('auth').hidden=false;setMode('login');
+ $('app').hidden=true;$('auth').hidden=false;setMode('login');bootDone();
 }
 /* ---------- home: friends and direct messages ---------- */
 function swapAnim(){const el=$('msgs');el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap')}

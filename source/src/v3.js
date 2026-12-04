@@ -496,7 +496,7 @@ function party(){
 }
 function credits(){
  let c=$('credits');if(c)c.remove();c=document.createElement('div');c.id='credits';
- c.innerHTML=`<div class="crr"><div class="logo mlogo" aria-hidden="true">K</div><h1>Kinetix</h1><p>Chat that keeps up with you</p><h3>Created by</h3><p>NotAKet_</p><h3>Built with</h3><p>friends, late nights and too many emoji</p><h3>Starring</h3><p>Everyone in the Core server</p><h3>Special thanks</h3><p>You, for finding this 💛</p><p class="mute small">Psst: try ↑↑↓↓←→←→ B A</p></div>`;
+ c.innerHTML=`<div class="crr"><div class="logo mlogo" aria-hidden="true">K</div><h1>Kinetix</h1><p>Chat that keeps up with you</p><h3>Created by</h3><p>NotAKet_ and Thierry</p><h3>Built with</h3><p>Supabase and Claude</p><h3>Starring</h3><p>Everyone in the Core server</p><h3>Special thanks</h3><p>You, for finding this 💛</p><p class="mute small">Psst: try ↑↑↓↓←→←→ B A</p></div>`;
  c.onclick=()=>c.remove();document.body.appendChild(c);setTimeout(()=>c.remove(),16000);
 }
 (()=>{const code=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let i=0;
@@ -514,7 +514,7 @@ function clipStart(stream){
   const ctx=new (window.AudioContext||window.webkitAudioContext)();CLIP.ctx=ctx;CLIP.rate=ctx.sampleRate;CLIP.buf=new Float32Array(Math.ceil(ctx.sampleRate*61));CLIP.pos=0;CLIP.filled=0;
   CLIP.mix=ctx.createGain();CLIP.proc=ctx.createScriptProcessor(4096,1,1);CLIP.mix.connect(CLIP.proc);
   const sink=ctx.createGain();sink.gain.value=0;CLIP.proc.connect(sink);sink.connect(ctx.destination);
-  CLIP.proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),b=CLIP.buf,L=b.length;let p=CLIP.pos;for(let i=0;i<d.length;i++){b[p]=d[i];p=p+1===L?0:p+1}CLIP.pos=p;CLIP.filled=Math.min(L,CLIP.filled+d.length)};
+  CLIP.proc.onaudioprocess=e=>{const b=CLIP.buf;if(!b)return;const d=e.inputBuffer.getChannelData(0),L=b.length;let p=CLIP.pos;for(let i=0;i<d.length;i++){b[p]=d[i];p=p+1===L?0:p+1}CLIP.pos=p;CLIP.filled=Math.min(L,CLIP.filled+d.length)};
   if(ctx.state==='suspended')ctx.resume();
   clipAdd('_me',stream);Object.entries(VC.aud||{}).forEach(([uid,a])=>{if(a.srcObject)clipAdd(uid,a.srcObject)});
   startTrigger();

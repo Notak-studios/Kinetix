@@ -3,9 +3,9 @@ import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 S='src/';r=lambda f:open(S+f,encoding='utf8').read()
 fav=r('favicon.html');base=r('base.css');extra=r('extra.css');body=r('body.html')
-js=r('core.js')+'\n'+r('admin.js')+'\n'+r('ext.js')+'\n'+r('v3.js')+'\n'+r('vc2.js')
+js=r('core.js')+'\n'+r('admin.js')+'\n'+r('ext.js')+'\n'+r('v3.js')+'\n'+r('vc2.js')+'\n'+r('k4.js')
 def page(mobile):
-    css=base+'\n'+extra+'\n'+r('v3.css')+'\n'+r('vc.css')+'\n'+(r('mobile.css') if mobile else r('desktop.css'))
+    css=base+'\n'+extra+'\n'+r('v3.css')+'\n'+r('vc.css')+'\n'+r('k4.css')+'\n'+(r('mobile.css') if mobile else r('desktop.css'))
     plat=r('mobile.js') if mobile else r('desktop.js')
     head='<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover'+(', maximum-scale=1, user-scalable=no' if mobile else '')+'">'
     return f'''<!DOCTYPE html>

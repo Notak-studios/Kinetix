@@ -47,13 +47,13 @@ function srvHeader(s){
  return `<div class="sh ${bn?'has':''}" ${bn?`style="--sbn:${esc(bn)}"`:''}>${bn?'<div class="shb"></div>':''}<button class="shn" id="srvMenu" aria-haspopup="menu" title="${esc(s.description||s.name)}"><span class="shname">${esc(s.name)}</span><span class="chev" aria-hidden="true">▾</span></button><button class="ico" id="invite" title="Invite people" aria-label="Invite people">↗</button></div>`;
 }
 function openSrvMenu(btn){
- const s=curSrv();if(!s)return;const own=s.owner_id===S.me.id;
+ const s=curSrv();if(!s)return;const own=s.owner_id===S.me.id,mngS=SSTABS.some(([k])=>ssCanTab(k,s)&&k!=='invites'),mngC=own||kxCan('manage_channels');
  let m=$('smenu');if(!m){m=document.createElement('div');m.id='smenu';m.setAttribute('role','menu');document.body.appendChild(m)}
  if(!m.hidden&&m.dataset.s===s.id){m.hidden=true;btn.classList.remove('open');return}
  m.dataset.s=s.id;
  m.innerHTML=(s.description?`<p class="smd">${esc(s.description)}</p>`:'')+
   `<button data-sm="invite"><span>Invite people</span><i>↗</i></button>`+
-  (own?`<button data-sm="settings"><span>Server settings</span><i>⚙</i></button><button data-sm="chan"><span>Create channel</span><i>#</i></button><button data-sm="cat"><span>Create category</span><i>▤</i></button>`:'')+
+  (mngS?`<button data-sm="settings"><span>Server settings</span><i>⚙</i></button>`:'')+(mngC?`<button data-sm="chan"><span>Create channel</span><i>#</i></button><button data-sm="cat"><span>Create category</span><i>▤</i></button>`:'')+
   `<button data-sm="copy"><span>Copy server ID</span><i>⧉</i></button>`+
   (own?'':`<div class="smsep"></div><button data-sm="leave" class="dng"><span>Leave server</span><i>↩</i></button>`);
  const r=btn.getBoundingClientRect();m.style.left=(r.left+8)+'px';m.style.top=(r.bottom+6)+'px';m.style.width=Math.max(200,r.width-16)+'px';
@@ -91,9 +91,11 @@ function ssEl(){
 }
 function openSS(sid,tab){
  const s=S.servers.find(x=>x.id===sid);if(!s)return;
- if(s.owner_id!==S.me.id)return toast('Only the server owner can change server settings.');
+ const tabs=SSTABS.filter(([k])=>ssCanTab(k,s));
+ if(!tabs.length)return toast('You do not have permission to change server settings.');
+ if(!tab||!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
  ssEl();SS.sid=sid;SS.dirty=null;SS.pend={};
- $('ssnav').innerHTML=`<div class="ssh">${esc(s.name)}</div>`+SSTABS.map(([k,l])=>`<button data-st="${k}" class="${k==='danger'?'dng':''}">${l}</button>`).join('');
+ $('ssnav').innerHTML=`<div class="ssh">${esc(s.name)}</div>`+tabs.map(([k,l])=>`<button data-st="${k}" class="${k==='danger'?'dng':''}">${l}</button>`).join('');
  $('ss').hidden=false;document.body.classList.add('ssopen');ssTab(tab||'overview');
 }
 function closeSS(){if(SS.dirty&&!confirm('You have unsaved changes. Close anyway?'))return;$('ss').hidden=true;document.body.classList.remove('ssopen');$('ssbar').classList.remove('show');SS.dirty=null}
@@ -119,10 +121,16 @@ function ssOverview(el){
   <label for="sswm">Welcome message <span class="mute" style="font-weight:400">(shown at the top of every channel)</span></label><textarea id="sswm" class="asr" maxlength="400" data-f="welcome_text" placeholder="Welcome! Read #rules first."></textarea>
   <label>Banner</label><div class="row" style="justify-content:flex-start;margin-bottom:12px"><button class="btn g bd" data-a="banner" type="button">Upload banner</button><button class="btn g" data-a="nobanner" type="button">Remove banner image</button></div>
   <div class="two"><div><label for="ssbc">Banner color</label><input type="color" id="ssbc" data-f="banner_color" class="ssclr"></div><div><label for="ssac">Accent color</label><input type="color" id="ssac" data-f="accent_color" class="ssclr"></div></div>
+  <h3 class="ssh3">Home page</h3>
+  <label class="chk2"><input type="checkbox" id="sshome" data-f="home_enabled"><span>Show a Home page with shortcuts at the top of the channel list</span></label>
+  <label for="ssab">About <span class="mute" style="font-weight:400">(shown on the Home page)</span></label><textarea id="ssab" class="asr" maxlength="1000" data-f="about" placeholder="Tell new members what this server is about."></textarea>
+  <div class="two"><div><label for="ssrc">Rules channel</label><select id="ssrc" class="asr" data-f="rules_channel"></select></div><div><label for="sshc">“Say hi” channel</label><select id="sshc" class="asr" data-f="hello_channel"></select></div></div>
   <label class="chk2"><input type="checkbox" id="sspub" data-f="is_public"><span>Public server (staff can feature it; members still join with an invite)</span></label>
  </div><div><label>Preview</label><div class="sspv" id="sspv"></div></div></div>
  <input type="file" id="ssfi" accept="image/*" hidden><input type="file" id="ssfb" accept="image/*" hidden>`;
  $('ssn').value=s.name||'';$('ssd').value=s.description||'';$("sswm").value=s.welcome_text||'';
+ const tch=(S.chans[s.id]||[]).filter(c=>c.kind!=='voice'),chOpt=v=>'<option value="">None</option>'+tch.map(c=>`<option value="${c.id}" ${v===c.id?'selected':''}># ${esc(c.name)}</option>`).join('');
+ $('ssrc').innerHTML=chOpt(s.rules_channel);$('sshc').innerHTML=chOpt(s.hello_channel).replace('>None<','>First text channel<');$('ssab').value=s.about||'';$('sshome').checked=s.home_enabled!==false;
  $('ssbc').value=s.banner_color||'#ff5103';$('ssac').value=s.accent_color||'#ff5103';$('sspub').checked=!!s.is_public;
  $('ssfi').onchange=e=>ssPick(e,'icon');$('ssfb').onchange=e=>ssPick(e,'banner');
  ssPreview();
@@ -152,7 +160,7 @@ function ssDirty(){if(SS.tab!=='overview')return;SS.dirty=true;$('ssbar').classL
 function ssInput(e){if(e.target.closest('#ssc [data-f]')){ssDirty();ssPreview()}}
 async function ssSaveOverview(){
  const s=ssSrv(),v=ssVals(),btn=$('sssv');
- const up={name:v.name.trim().slice(0,48)||s.name,description:v.description.trim(),welcome_text:v.welcome_text.trim(),banner_color:v.banner_color,accent_color:v.accent_color,is_public:!!v.is_public};
+ const up={name:v.name.trim().slice(0,48)||s.name,description:v.description.trim(),welcome_text:v.welcome_text.trim(),banner_color:v.banner_color,accent_color:v.accent_color,is_public:!!v.is_public,about:String(v.about||'').trim().slice(0,1000),rules_channel:v.rules_channel||null,hello_channel:v.hello_channel||null,home_enabled:!!v.home_enabled};
  btn.disabled=true;btn.textContent='Saving…';
  try{
   if(SS.pend.icon)up.icon_url=await upload('avatars',SS.pend.icon);else if(SS.pend.iconUrl===null)up.icon_url=null;
@@ -172,7 +180,7 @@ async function ssChannels(el){
  await loadServers();
  const sid=SS.sid,chs=S.chans[sid]||[],cats=(S.cats[sid]||[]).slice().sort((a,b)=>a.position-b.position);
  const opt=c=>`<option value="">No category</option>`+cats.map(k=>`<option value="${k.id}" ${c.category_id===k.id?'selected':''}>${esc(k.name)}</option>`).join('');
- const row=(c,i,n)=>`<div class="ssi" style="--i:${i}"><span class="ssk">${c.kind==='voice'?'🔊':c.kind==='announcement'?'📢':'#'}</span><input class="asr" value="${esc(c.name)}" data-cn="${c.id}" maxlength="32" aria-label="Channel name"><input class="asr" value="${esc(c.topic||'')}" data-ct="${c.id}" maxlength="200" placeholder="${c.kind==='voice'?'Voice channel':'Topic'}" ${c.kind==='voice'?'disabled':''} aria-label="Channel topic"><select class="asr" data-cc="${c.id}" aria-label="Category">${opt(c)}</select><span class="ssmv"><button data-mv="${c.id}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">▲</button><button data-mv="${c.id}" data-d="1" ${i<n-1?'':'disabled'} aria-label="Move down">▼</button></span><button class="dng ssdel" data-dc="${c.id}" aria-label="Delete channel">🗑</button></div>`;
+ const row=(c,i,n)=>`<div class="ssi" style="--i:${i}"><span class="ssk">${c.kind==='voice'?'🔊':c.kind==='announcement'?'📢':'#'}</span><input class="asr" value="${esc(c.name)}" data-cn="${c.id}" maxlength="32" aria-label="Channel name">${c.kind==='voice'?`<button type="button" class="vchtg ${c.chat_enabled?'on':''}" data-vchat="${c.id}" aria-pressed="${!!c.chat_enabled}" title="Text chat inside this voice channel">\ud83d\udcac Chat ${c.chat_enabled?'on':'off'}</button>`:`<input class="asr" value="${esc(c.topic||'')}" data-ct="${c.id}" maxlength="200" placeholder="Topic" aria-label="Channel topic">`}<select class="asr" data-cc="${c.id}" aria-label="Category">${opt(c)}</select><span class="ssmv"><button data-mv="${c.id}" data-d="-1" ${i?'':'disabled'} aria-label="Move up">▲</button><button data-mv="${c.id}" data-d="1" ${i<n-1?'':'disabled'} aria-label="Move down">▼</button></span><button class="dng ssdel" data-dc="${c.id}" aria-label="Delete channel">🗑</button></div>`;
  const group=(title,list,cat)=>`<div class="ssg"><div class="ssgh">${cat?`<input class="asr ssgn" value="${esc(cat.name)}" data-kn="${cat.id}" maxlength="32" aria-label="Category name"><span class="ssmv"><button data-km="${cat.id}" data-d="-1" aria-label="Move category up">▲</button><button data-km="${cat.id}" data-d="1" aria-label="Move category down">▼</button></span><button class="dng ssdel" data-dk="${cat.id}" aria-label="Delete category">🗑</button>`:`<b>${title}</b>`}</div>${list.map((c,i)=>row(c,i,list.length)).join('')||'<p class="mute small" style="margin:6px 0 0">No channels here.</p>'}</div>`;
  const loose=chs.filter(c=>!cats.some(k=>k.id===c.category_id));
  el.innerHTML=`<h2>Channels</h2><p class="mute">Changes save as soon as you leave a field. Use the arrows to reorder.</p><div class="row" style="justify-content:flex-start;margin-bottom:14px"><button class="btn p" data-a="newch" type="button">+ Text channel</button><button class="btn g bd" data-a="newvc" type="button">+ Voice channel</button><button class="btn g bd" data-a="newcat" type="button">+ Category</button></div>`+
@@ -253,8 +261,9 @@ async function ssClick(e){
   if(d.a==='banner')return $('ssfb').click();
   if(d.a==='noicon'){SS.pend.icon=null;SS.pend.iconUrl=null;ssDirty();return ssPreview()}
   if(d.a==='nobanner'){SS.pend.banner=null;SS.pend.bannerUrl=null;ssDirty();return ssPreview()}
-  if(d.a==='newch'||d.a==='newvc'){const n=prompt(d.a==='newvc'?'Voice channel name':'Channel name');if(!n)return;const {error}=await sb.from('channels').insert({server_id:sid,name:n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||'new-channel',kind:d.a==='newvc'?'voice':'text',position:(S.chans[sid]||[]).length});if(error)throw error;await loadServers();if(S.sel.s===sid)renderSide();return ssChannels($('ssc'))}
+  if(d.a==='newch'||d.a==='newvc'){const n=prompt(d.a==='newvc'?'Voice channel name':'Channel name');if(!n)return;const {error}=await sb.from('channels').insert({server_id:sid,name:n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||'new-channel',kind:d.a==='newvc'?'voice':'text',chat_enabled:d.a==='newvc',position:(S.chans[sid]||[]).length});if(error)throw error;await loadServers();if(S.sel.s===sid)renderSide();return ssChannels($('ssc'))}
   if(d.a==='newcat'){const n=prompt('Category name');if(!n)return;const cats=S.cats[sid]||[];const {error}=await sb.from('categories').insert({server_id:sid,name:n.slice(0,32),position:cats.length?Math.max(...cats.map(k=>k.position))+1:0});if(error)throw error;await loadServers();if(S.sel.s===sid)renderSide();return ssChannels($('ssc'))}
+  if(d.vchat){const c=(S.chans[sid]||[]).find(x=>x.id===d.vchat);const {error}=await sb.from('channels').update({chat_enabled:!c.chat_enabled}).eq('id',c.id);if(error)throw error;await loadServers();if(S.sel.s===sid){renderSide();renderMsgs(true)}toast(c.chat_enabled?'Chat turned off for this voice channel.':'Chat turned on for this voice channel.');return ssChannels($('ssc'))}
   if(d.mv){const c=(S.chans[sid]||[]).find(x=>x.id===d.mv),cats=S.cats[sid]||[];const grp=(S.chans[sid]||[]).filter(x=>cats.some(k=>k.id===c.category_id)?x.category_id===c.category_id:!cats.some(k=>k.id===x.category_id));await reorder('channels',grp,d.mv,+d.d);await loadServers();if(S.sel.s===sid)renderSide();return ssChannels($('ssc'))}
   if(d.km){const cats=(S.cats[sid]||[]).slice().sort((a,b)=>a.position-b.position);await reorder('categories',cats,d.km,+d.d);await loadServers();if(S.sel.s===sid)renderSide();return ssChannels($('ssc'))}
   if(d.dc){const c=(S.chans[sid]||[]).find(x=>x.id===d.dc);if(!confirm('Delete #'+c.name+' and all of its messages?'))return;const {error}=await sb.from('channels').delete().eq('id',d.dc);if(error)throw error;await loadServers();if(S.sel.c===d.dc)openChan(sid,first(sid));else if(S.sel.s===sid)renderSide();toast('Channel deleted.');return ssChannels($('ssc'))}
@@ -312,7 +321,9 @@ function kxFmt(t){
  let h=esc(String(t==null?'':t).replace(/\u0001/g,''));
  const am=activeMods();
  for(const m of am)if(m.fmt)h=m.fmt(h,t);
+ const rk=[];h=roleMentions(h,rk);
  h=segs(h,x=>x.replace(/@(\w+)/g,'<span class="mention">$&</span>'));
+ h=h.replace(/\u0002(\d+)\u0002/g,(_,i)=>rk[+i]);
  for(const m of am)if(m.post)h=m.post(h,t);
  return h;
 }

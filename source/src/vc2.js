@@ -149,7 +149,7 @@ function trackVC(){
 /* ---------- sidebar ---------- */
 function vcBtn(c){
  const here=VC.room&&VC.room.id===c.id,occ=OCC[c.id]||[],viewing=S.vcv===c.id&&!S.home;
- return `<button class="ch vc ${here||viewing?'on':''}" data-vc="${c.id}" title="${here?'Open voice channel':'Join voice channel'}"><span aria-hidden="true">🔊</span>${esc(c.name)}${occ.length?`<span class="n vn">${occ.length}</span>`:''}</button>`+
+ return `<button class="ch vc ${here||viewing?'on':''}" data-vc="${c.id}" title="${here?'Open voice channel':'Join voice channel'}"><span aria-hidden="true">🔊</span>${esc(c.name)}${S.unread[c.id]?`<span class="n" title="New chat messages">💬 ${S.unread[c.id]}</span>`:''}${occ.length?`<span class="n vn">${occ.length}</span>`:''}</button>`+
  (occ.length?`<div class="vcp">${occ.map(m=>{const q=P[m.uid]||{},sh=m.uid===S.me.id?!!S.share:(m.sharing||STR.sharing.has(m.uid));return `<div class="vcu" data-u="${esc(m.uid)}"><span data-vu="${esc(m.uid)}" class="vav ${VC.speak[m.uid]?'speak':''}">${av(q,'s')}</span><span class="vun">${esc(nm(q))}</span>${sh?'<span class="livep">LIVE</span>':''}${m.clips?'<span title="Clips are on for this person">🎬</span>':''}${m.deaf?'<span title="Deafened">🙉</span>':m.muted?'<span title="Muted">🔇</span>':''}</div>`}).join('')}</div>`:'');
 }
 function vcBar(){
@@ -334,10 +334,17 @@ function vcRoute(){
  const st=stageEl(),main=document.querySelector('.main');
  const ch=S.vcv&&!S.home&&(S.chans[S.sel.s]||[]).find(c=>c.id===S.vcv);
  const dm=!ch&&S.home&&S.dmSel&&VC.room&&VC.room.kind==='dm'&&VC.room.id===S.dmSel;
- main.classList.toggle('vcmode',!!ch);document.body.classList.toggle('vcfull',!!ch);main.classList.toggle('dmcall',!!dm);
+ main.classList.toggle('vcmode',!!ch);document.body.classList.toggle('vcfull',!!ch);
+ const chat=!!(ch&&ch.chat_enabled&&S.vchat),vb=$('vchatBtn');
+ main.classList.toggle('vchat',chat);
+ if(vb){vb.hidden=!(ch&&ch.chat_enabled);vb.classList.toggle('on',chat);vb.title=chat?'Hide chat':'Show chat';vb.setAttribute('aria-label',vb.title);if(chat){S.vchatNew=0;markChatBtn()}}main.classList.toggle('dmcall',!!dm);
  st.hidden=!(ch||dm);
  if(ch){
   const n=(OCC[ch.id]||[]).length;
+  if(chat){
+   if(S.sel.c!==ch.id){S.sel.c=ch.id;S.unread[ch.id]=0;S.msgs=[];S.loading=true;S.jump=true;loadMsgs()}
+   renderStage();return false; // renderMsgs draws the chat next to the stage
+  }
   $('chn').textContent='🔊 '+ch.name;$('cht').textContent=n?n+' in voice':'Voice channel';$('inp').disabled=true;
   renderStage();return true;
  }
